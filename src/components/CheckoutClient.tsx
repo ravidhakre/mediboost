@@ -22,7 +22,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { SUPPORTED_LANGUAGES } from "@/lib/i18n";
 import type { GatewayPublicConfig } from "@/lib/payment-gateway";
 import {
   calculateFromSettings,
@@ -72,7 +71,7 @@ export function CheckoutClient({
   individualProducts,
   gateway,
 }: CheckoutClientProps) {
-  const { lang, setLang, t } = useLanguage();
+  const { t } = useLanguage();
   const defaultMethod: PaymentMethod = settings.payment.prepaidEnabled
     ? "prepaid"
     : settings.payment.codEnabled
@@ -580,31 +579,7 @@ export function CheckoutClient({
   // =========================================================================
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-      {/* Quick Pan-India Language Strip on Checkout */}
-      <div
-        data-no-translate="true"
-        className="mb-5 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#E6DAC6] bg-[#FFFFFF] px-3 py-2"
-      >
-        <span className="shrink-0 pr-1 text-[11px] font-bold text-[#535C57]">
-          भाषा / Language:
-        </span>
-        {SUPPORTED_LANGUAGES.map((item) => (
-          <button
-            key={item.code}
-            type="button"
-            onClick={() => setLang(item.code)}
-            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold transition ${
-              lang === item.code
-                ? "bg-[#073F30] text-[#FFF8ED]"
-                : "bg-[#FFF8ED] text-[#073F30] hover:bg-[#FFF0DF]"
-            }`}
-          >
-            {item.nativeName}
-          </button>
-        ))}
-      </div>
-
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link
             href="/"

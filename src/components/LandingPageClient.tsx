@@ -23,7 +23,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { SUPPORTED_LANGUAGES } from "@/lib/i18n";
 import {
   type CalculatedPricing,
   calculatePaymentMethodPricing,
@@ -138,7 +137,7 @@ export function LandingPageClient({
   faqs,
   reviews,
 }: LandingPageClientProps) {
-  const { lang, setLang, t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   useEffect(() => {
     trackEvent("landing_page_view", {
@@ -175,109 +174,79 @@ export function LandingPageClient({
   return (
     <div>
       {/* ================================================================= */}
-      {/* PAN-INDIA QUICK LANGUAGE SWITCHER BAR                             */}
+      {/* PHASE 4: HERO SECTION (SPACIOUS & VISUAL-FIRST ON MOBILE)         */}
       {/* ================================================================= */}
-      <div
-        data-no-translate="true"
-        className="border-b border-[#E6DAC6] bg-[#FFFFFF]/80"
-      >
-        <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
-          <span className="shrink-0 pr-1 text-[11px] font-bold text-[#535C57]">
-            भाषा / Language:
-          </span>
-          {SUPPORTED_LANGUAGES.map((item) => {
-            const active = lang === item.code;
-            return (
-              <button
-                key={item.code}
-                type="button"
-                onClick={() => setLang(item.code)}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
-                  active
-                    ? "bg-[#073F30] text-[#FFF8ED] shadow-xs"
-                    : "bg-[#FFF8ED] text-[#073F30] hover:bg-[#FFF0DF]"
-                }`}
-              >
-                {item.nativeName}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ================================================================= */}
-      {/* PHASE 4: HERO SECTION                                             */}
-      {/* ================================================================= */}
-      <section className="relative overflow-hidden bg-ivory-glow pb-12 pt-7 sm:pb-16 sm:pt-10 lg:pb-20 lg:pt-12">
+      <section className="relative overflow-hidden bg-ivory-glow pb-10 pt-5 sm:pb-16 sm:pt-10 lg:pb-20 lg:pt-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-12">
             {/* LEFT COLUMN */}
-            <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#F47718]/30 bg-[#FFF0DF] px-4 py-1.5 text-xs font-extrabold tracking-[0.15em] text-[#073F30] uppercase">
+            <div className="order-2 lg:order-1 lg:col-span-6">
+              <div className="hidden items-center gap-2 rounded-full border border-[#F47718]/30 bg-[#FFF0DF] px-4 py-1.5 text-xs font-extrabold tracking-[0.15em] text-[#073F30] uppercase lg:inline-flex">
                 <span className="h-2 w-2 rounded-full bg-[#F47718]" />
                 {lang === "en" ? settings.hero.label : t.hero.label}
               </div>
 
-              <h1 className="mt-4 font-serif text-3xl font-bold leading-[1.14] tracking-tight text-[#073F30] sm:text-5xl lg:text-[52px]">
+              <h1 className="font-serif text-[28px] font-bold leading-[1.16] tracking-tight text-[#073F30] sm:text-5xl lg:mt-4 lg:text-[52px]">
                 {lang === "en" ? settings.hero.heading : t.hero.heading}
               </h1>
 
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#535C57] sm:text-lg">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#535C57] sm:mt-4 sm:text-lg">
                 {lang === "en" ? settings.hero.subheading : t.hero.subheading}
               </p>
 
-              {/* Supporting Features */}
-              <ul className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {/* Supporting Features — clean 2-col compact pills on mobile */}
+              <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 sm:mt-5 sm:gap-2.5">
                 {(lang === "en" ? settings.hero.features : t.hero.features).map(
                   (feature) => (
                     <li
                       key={feature}
-                      className="flex items-center gap-2.5 text-sm font-semibold text-[#252A27]"
+                      className="flex items-start gap-2 text-xs font-semibold leading-snug text-[#252A27] sm:items-center sm:text-sm"
                     >
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#073F30] text-[#FFF8ED]">
-                        <Check className="h-3 w-3 stroke-[3]" />
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#073F30] text-[#FFF8ED] sm:mt-0 sm:h-5 sm:w-5">
+                        <Check className="h-2.5 w-2.5 stroke-[3] sm:h-3 sm:w-3" />
                       </span>
-                      {feature}
+                      <span>{feature}</span>
                     </li>
                   )
                 )}
               </ul>
 
-              {/* Promotional Pricing Card */}
-              <div className="mt-6 rounded-2xl border border-[#E6DAC6] bg-[#FFFFFF] p-5 shadow-luxury">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0E6D6] pb-3">
-                  <span className="text-xs font-bold tracking-wider text-[#145B43] uppercase">
+              {/* Promotional Pricing Card — clean & breathable */}
+              <div className="mt-5 rounded-2xl border border-[#E6DAC6] bg-[#FFFFFF] p-4 shadow-luxury sm:mt-6 sm:p-5">
+                <div className="flex items-center justify-between gap-2 border-b border-[#F0E6D6] pb-2.5">
+                  <span className="text-[11px] font-bold tracking-wide text-[#145B43] uppercase sm:text-xs">
                     {t.hero.packTag}
                   </span>
                   {pricing.discountPercent > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F47718] px-3 py-1 text-xs font-extrabold text-[#FFFFFF]">
-                      <BadgePercent className="h-3.5 w-3.5" />
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F47718] px-2.5 py-0.5 text-[11px] font-extrabold text-[#FFFFFF] sm:px-3 sm:py-1 sm:text-xs">
+                      <BadgePercent className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                       {discountLabel}
                     </span>
                   )}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-2 tabular-nums">
-                  <div>
-                    <span className="block text-[11px] font-semibold tracking-wider text-[#535C57] uppercase">
-                      {t.hero.offerPrice}
-                    </span>
-                    <span className="font-sans text-3xl font-extrabold tracking-tight text-[#073F30] sm:text-4xl">
-                      {sellingFormatted}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="block text-[11px] font-semibold tracking-wider text-[#535C57] uppercase">
-                      {t.hero.mrp}
-                    </span>
-                    <span className="text-lg font-semibold text-[#535C57] line-through decoration-[#F47718]/80 decoration-2">
-                      {mrpFormatted}
-                    </span>
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 tabular-nums">
+                  <div className="flex items-baseline gap-3">
+                    <div>
+                      <span className="block text-[10px] font-semibold tracking-wider text-[#535C57] uppercase">
+                        {t.hero.offerPrice}
+                      </span>
+                      <span className="font-sans text-3xl font-extrabold tracking-tight text-[#073F30] sm:text-4xl">
+                        {sellingFormatted}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] font-semibold tracking-wider text-[#535C57] uppercase">
+                        {t.hero.mrp}
+                      </span>
+                      <span className="text-base font-semibold text-[#535C57] line-through decoration-[#F47718]/80 decoration-2 sm:text-lg">
+                        {mrpFormatted}
+                      </span>
+                    </div>
                   </div>
 
                   {pricing.unitSavingsPaisa > 0 && (
-                    <div className="rounded-xl bg-[#FFF0DF] px-3.5 py-1.5">
+                    <div className="rounded-xl bg-[#FFF0DF] px-3 py-1.5 text-right sm:px-3.5">
                       <span className="block text-[10px] font-bold tracking-wider text-[#073F30] uppercase">
                         {t.hero.youSave}
                       </span>
@@ -289,15 +258,15 @@ export function LandingPageClient({
                 </div>
 
                 {/* Checkout Payment Discount Strip */}
-                <div className="mt-4 grid grid-cols-1 gap-2 border-t border-[#F0E6D6] pt-3.5 text-[11px] sm:grid-cols-2">
-                  <div className="rounded-xl bg-[#E8F3EE] px-3 py-2 font-semibold text-[#073F30]">
-                    {t.hero.prepaidTag}{" "}
+                <div className="mt-3.5 grid grid-cols-1 gap-2 border-t border-[#F0E6D6] pt-3 text-[11px] sm:grid-cols-2">
+                  <div className="flex items-center justify-between rounded-xl bg-[#E8F3EE] px-3 py-2 font-semibold text-[#073F30]">
+                    <span>{t.hero.prepaidTag}</span>
                     <strong className="text-[#145B43]">
                       {formatINRPaisa(prepaidPreview.finalOrderTotalPaisa)}
                     </strong>
                   </div>
-                  <div className="rounded-xl bg-[#FFF0DF] px-3 py-2 font-semibold text-[#073F30]">
-                    {t.hero.partialTag}{" "}
+                  <div className="flex items-center justify-between rounded-xl bg-[#FFF0DF] px-3 py-2 font-semibold text-[#073F30]">
+                    <span>{t.hero.partialTag}</span>
                     <strong className="text-[#F47718]">
                       {formatINRPaisa(partialPreview.advancePaisa)}{" "}
                       {t.pricingSection.bookingWord}
@@ -307,11 +276,11 @@ export function LandingPageClient({
               </div>
 
               {/* Hero CTAs */}
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:items-center sm:gap-3">
                 <Link
                   href="/checkout"
                   onClick={() => handleShopClick("hero_primary")}
-                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#F47718] px-8 py-4 text-sm font-extrabold tracking-wider text-[#FFFFFF] uppercase shadow-orange-glow transition hover:bg-[#DC640C] tabular-nums"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F47718] px-7 py-4 text-sm font-extrabold tracking-wider text-[#FFFFFF] uppercase shadow-orange-glow transition hover:bg-[#DC640C] tabular-nums sm:px-8"
                 >
                   <ShoppingBag className="h-4 w-4" />
                   {t.cta.orderNow} &ndash; {sellingFormatted}
@@ -319,35 +288,39 @@ export function LandingPageClient({
                 </Link>
                 <a
                   href="#our-combo"
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[#073F30] bg-transparent px-6 py-3.5 text-sm font-bold tracking-wider text-[#073F30] uppercase transition hover:bg-[#073F30] hover:text-[#FFF8ED]"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[#073F30] bg-transparent px-6 py-3.5 text-xs font-bold tracking-wider text-[#073F30] uppercase transition hover:bg-[#073F30] hover:text-[#FFF8ED] sm:text-sm"
                 >
                   {t.cta.exploreCombo}
                 </a>
               </div>
-              <p className="mt-3 text-xs font-semibold text-[#145B43]">
+              <p className="mt-2.5 text-center text-[11px] font-semibold text-[#145B43] sm:text-left sm:text-xs">
                 {t.cta.fastOrderNote}
               </p>
             </div>
 
-            {/* RIGHT COLUMN: HERO PRODUCT SHOWCASE */}
-            <div className="lg:col-span-6">
-              <div className="relative mx-auto max-w-xl lg:max-w-none">
-                {/* Decorative Forest & Orange Ambient Halo */}
-                <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-[#073F30]/12 via-transparent to-[#F47718]/18 blur-xl" />
+            {/* RIGHT COLUMN: HERO PRODUCT SHOWCASE (Shown First on Mobile!) */}
+            <div className="order-1 lg:order-2 lg:col-span-6">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#F47718]/30 bg-[#FFF0DF] px-3.5 py-1 text-[11px] font-extrabold tracking-[0.14em] text-[#073F30] uppercase lg:hidden">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#F47718]" />
+                {lang === "en" ? settings.hero.label : t.hero.label}
+              </div>
 
-                <div className="relative overflow-hidden rounded-[2rem] border-2 border-[#E6DAC6] bg-[#FFFFFF] p-3 shadow-luxury sm:p-4">
+              <div className="relative mx-auto max-w-xl lg:max-w-none">
+                <div className="absolute -inset-2 rounded-[1.75rem] bg-gradient-to-br from-[#073F30]/10 via-transparent to-[#F47718]/15 blur-xl sm:-inset-3 sm:rounded-[2rem]" />
+
+                <div className="relative overflow-hidden rounded-3xl border border-[#E6DAC6] bg-[#FFFFFF] p-2.5 shadow-luxury sm:rounded-[2rem] sm:border-2 sm:p-4">
                   {/* Floating Vibrant Orange Offer Badge */}
-                  <div className="absolute right-5 top-5 z-20 flex flex-col items-center justify-center rounded-2xl bg-[#F47718] px-4 py-2.5 text-center text-[#FFFFFF] shadow-orange-glow sm:right-7 sm:top-7">
-                    <span className="text-[10px] font-bold tracking-widest uppercase opacity-90">
+                  <div className="absolute right-4 top-4 z-20 flex flex-col items-center justify-center rounded-xl bg-[#F47718] px-3 py-1.5 text-center text-[#FFFFFF] shadow-orange-glow sm:right-7 sm:top-7 sm:rounded-2xl sm:px-4 sm:py-2.5">
+                    <span className="text-[9px] font-bold tracking-widest uppercase opacity-90 sm:text-[10px]">
                       Combo Offer
                     </span>
-                    <span className="text-sm font-extrabold tracking-wide sm:text-base tabular-nums">
+                    <span className="text-xs font-extrabold tracking-wide tabular-nums sm:text-base">
                       {discountLabel}
                     </span>
                   </div>
 
                   {/* Product Studio Hero Visual */}
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.5rem] bg-[#FFF8ED]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#FFF8ED] sm:rounded-[1.5rem]">
                     <Image
                       src={settings.hero.imageUrl}
                       alt={`STAMINA BOOST Complete Monthly Combo featuring ${includedItemNames.join(", ")}`}
@@ -359,16 +332,16 @@ export function LandingPageClient({
                   </div>
 
                   {/* Product Tags Under Visual */}
-                  <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                  <div className="mt-2.5 grid grid-cols-3 gap-1.5 text-center sm:mt-3 sm:gap-2">
                     {includedItemNames.slice(0, 3).map((itemName, idx) => (
                       <div
                         key={itemName}
-                        className="rounded-xl bg-[#FFF8ED] px-2 py-2"
+                        className="rounded-xl bg-[#FFF8ED] px-1.5 py-2 sm:px-2"
                       >
-                        <p className="text-xs font-bold text-[#073F30]">
+                        <p className="truncate text-[11px] font-bold text-[#073F30] sm:text-xs">
                           {itemName}
                         </p>
-                        <p className="text-[11px] text-[#535C57]">
+                        <p className="text-[10px] text-[#535C57] sm:text-[11px]">
                           {idx === 0
                             ? "Botanical Oil"
                             : idx === 1

@@ -36,18 +36,21 @@ export function Header({ promoStrip }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-50 w-full">
-      {/* Slim Top Promotional Strip */}
-      <div className="bg-[#073F30] px-3 py-2 text-center text-[11px] font-medium tracking-wide text-[#FFF8ED] sm:text-xs">
+      {/* Slim Top Promotional Strip — concise on mobile so nothing cuts off */}
+      <div className="bg-[#073F30] px-3 py-1.5 text-center text-[11px] font-medium tracking-wide text-[#FFF8ED] sm:py-2 sm:text-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-2">
           <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#F47718]" />
-          <p className="truncate sm:whitespace-normal">{activePromo}</p>
+          <p className="sm:hidden">
+            Monthly Combo ₹1,850 &bull; Extra 18% OFF Online &bull; COD
+          </p>
+          <p className="hidden sm:block">{activePromo}</p>
           <span className="hidden h-1.5 w-1.5 shrink-0 rounded-full bg-[#F47718] sm:inline-block" />
         </div>
       </div>
 
-      {/* Clean Single-Row Sticky Navigation Bar (Desktop & Mobile) */}
+      {/* Spacious Single-Row Sticky Navigation Bar */}
       <div className="border-b border-[#E6DAC6] bg-[#FFFFFF]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3 lg:px-8">
           {/* Brand Logo */}
           <div className="shrink-0">
             <div className="hidden sm:block">
@@ -58,7 +61,7 @@ export function Header({ promoStrip }: HeaderProps) {
             </div>
           </div>
 
-          {/* Right Action Controls: Language + Single-Line Order CTA + 3-Line Menu Drawer */}
+          {/* Right Controls: Spacious on mobile (Language + Menu), Full CTA on sm+ */}
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden sm:block">
               <LanguageSelector />
@@ -70,7 +73,7 @@ export function Header({ promoStrip }: HeaderProps) {
             <Link
               href="/checkout"
               onClick={() => handleShopClick("header_cta")}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#F47718] px-3.5 py-2.5 text-xs font-extrabold tracking-wide text-[#FFFFFF] shadow-orange-glow transition hover:bg-[#DC640C] sm:px-5 sm:text-sm"
+              className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#F47718] px-5 py-2.5 text-sm font-extrabold tracking-wide text-[#FFFFFF] shadow-orange-glow transition hover:bg-[#DC640C] sm:inline-flex"
             >
               <ShoppingBag className="h-4 w-4 shrink-0" />
               <span>{t.nav.shopNow}</span>
@@ -93,7 +96,7 @@ export function Header({ promoStrip }: HeaderProps) {
         </div>
       </div>
 
-      {/* Unified 3-Line Slide-Over Navigation Drawer (All Screen Sizes) */}
+      {/* Unified 3-Line Slide-Over Navigation Drawer */}
       {menuOpen && (
         <div className="fixed inset-0 z-50">
           <div
@@ -114,7 +117,6 @@ export function Header({ promoStrip }: HeaderProps) {
             </div>
 
             <nav className="flex-1 overflow-y-auto px-4 py-4">
-              {/* Navigation Links */}
               <ul className="space-y-1">
                 {navLinks.map((item) => (
                   <li key={item.href}>
@@ -143,7 +145,7 @@ export function Header({ promoStrip }: HeaderProps) {
                 </li>
               </ul>
 
-              {/* Quick Indian Language Picker inside Drawer */}
+              {/* Indian Language Picker inside Drawer */}
               <div
                 data-no-translate="true"
                 className="mt-5 rounded-2xl border border-[#E6DAC6] bg-[#FFFFFF] p-3.5"
