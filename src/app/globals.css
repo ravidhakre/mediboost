@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-forest: #073f30;
+  --color-forest-mid: #145b43;
+  --color-forest-deep: #042b20;
+  --color-brand-orange: #f47718;
+  --color-brand-orange-hover: #dc640c;
+  --color-brand-orange-light: #fff0df;
+  --color-ivory: #fff8ed;
+  --color-ivory-dark: #f5ead8;
+  --color-charcoal: #252a27;
+  --color-charcoal-muted: #535c57;
+  --color-border-warm: #e6dac6;
+
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #fff8ed;
+  color: #252a27;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #fff8ed;
+  color: #252a27;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Luxury surface utility patterns */
+.bg-botanical-mesh {
+  background-color: #073f30;
+  background-image:
+    radial-gradient(circle at 12% 20%, rgba(20, 91, 67, 0.7) 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(244, 119, 24, 0.16) 0%, transparent 40%);
+}
+
+.bg-ivory-glow {
+  background-color: #fff8ed;
+  background-image:
+    radial-gradient(circle at 80% 15%, rgba(244, 119, 24, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(7, 63, 48, 0.06) 0%, transparent 48%);
+}
+
+.shadow-luxury {
+  box-shadow: 0 18px 48px -16px rgba(7, 63, 48, 0.14), 0 4px 14px -4px rgba(7, 63, 48, 0.06);
+}
+
+.shadow-orange-glow {
+  box-shadow: 0 12px 30px -8px rgba(244, 119, 24, 0.42);
+}
+
+/* Prevent focus rings from ever rendering browser default blue */
+*:focus-visible {
+  outline: 2px solid #f47718;
+  outline-offset: 2px;
+}
+
+/* Smooth subtle animations */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
