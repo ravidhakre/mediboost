@@ -290,7 +290,13 @@ function seedInitialData(db: DatabaseSync): void {
     `);
 
     for (const p of DEFAULT_PRODUCTS) {
-      const calc = calculatePricing(p.mrp, p.discountPercent, 1, true);
+      const calc = calculatePricing(
+        p.mrp,
+        p.discountPercent,
+        1,
+        true,
+        p.sellingPrice
+      );
       insertProduct.run(
         p.slug,
         p.name,
@@ -304,7 +310,7 @@ function seedInitialData(db: DatabaseSync): void {
         p.usageInstructions,
         p.imageUrl,
         calc.unitMrpPaisa,
-        p.discountPercent,
+        calc.discountPercent,
         calc.unitSellingPaisa,
         p.stock,
         p.isVisible ? 1 : 0,
@@ -341,6 +347,110 @@ function seedInitialData(db: DatabaseSync): void {
       policy.contentMarkdown,
       policy.metaDescription
     );
+  }
+
+  // 6. Auto-upgrade existing v1 local DB (MRP ₹3,179 / ₹953.70 & same-brand product names) to v2 defaults
+  migrateLegacyCatalogV2(db);
+}
+
+function migrateLegacyCatalogV2(db: DatabaseSync): void {
+  const pricingRow = db
+    .prepare(`SELECT value_json FROM site_settings WHERE key = 'pricing'`)
+    .get() as { value_json: string } | undefined;
+
+  if (!pricingRow) return;
+  let parsedPricing: { mrp?: number; sellingPrice?: number } = {};
+  try {
+    parsedPricing = JSON.parse(pricingRow.value_json);
+  } catch {
+    return;
+  }
+
+  // Only run automatically if DB still holds legacy v1 default MRP (3179) and no explicit v2 sellingPrice
+  if (parsedPricing.mrp === 3179 && parsedPricing.sellingPrice === undefined) {
+    const upsertSetting = db.prepare(`
+      INSERT INTO site_settings (key, value_json, updated_at)
+      VALUES (?, ?, datetime('now'))
+      ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = datetime('now')
+    `);
+
+    for (const key of [
+      "pricing",
+      "payment",
+      "hero",
+      "banners",
+      "benefits",
+      "howToUse",
+      "about",
+      "footer",
+    ] as const) {
+      upsertSetting.run(key, JSON.stringify(DEFAULT_SITE_SETTINGS[key]));
+    }
+
+    // Update featured combo + legacy individual product names cleanly
+    const legacySlugMap: Record<string, (typeof DEFAULT_PRODUCTS)[number]> = {
+      "stamina-boost-monthly-combo": DEFAULT_PRODUCTS[0],
+      "stamina-boost-oil": DEFAULT_PRODUCTS[1],
+      "stamina-boost-powder": DEFAULT_PRODUCTS[2],
+      "stamina-boost-capsules": DEFAULT_PRODUCTS[3],
+    };
+
+    const updateProductStmt = db.prepare(`
+      UPDATE products SET
+        slug = ?, name = ?, subtitle = ?, short_description = ?, description = ?,
+        quantity_label = ?, ingredients = ?, usage_instructions = ?,
+        mrp_paisa = ?, discount_percent = ?, selling_price_paisa = ?,
+        updated_at = datetime('now')
+      WHERE slug = ?
+    `);
+
+    for (const [oldSlug, nextProd] of Object.entries(legacySlugMap)) {
+      const calc = calculatePricing(
+        nextProd.mrp,
+        nextProd.discountPercent,
+        1,
+        true,
+        nextProd.sellingPrice
+      );
+      updateProductStmt.run(
+        nextProd.slug,
+        nextProd.name,
+        nextProd.subtitle,
+        nextProd.shortDescription,
+        nextProd.description,
+        nextProd.quantityLabel,
+        nextProd.ingredients,
+        nextProd.usageInstructions,
+        calc.unitMrpPaisa,
+        calc.discountPercent,
+        calc.unitSellingPaisa,
+        oldSlug
+      );
+    }
+
+    // Refresh FAQs and Policies with updated pricing/product copy
+    db.prepare(`DELETE FROM faqs`).run();
+    const insertFaq = db.prepare(
+      `INSERT INTO faqs (question, answer, sort_order, is_visible) VALUES (?, ?, ?, 1)`
+    );
+    for (const faq of DEFAULT_FAQS) {
+      insertFaq.run(faq.question, faq.answer, faq.sortOrder);
+    }
+
+    const updatePolicy = db.prepare(`
+      UPDATE policy_pages
+      SET title = ?, subtitle = ?, content_markdown = ?, meta_description = ?, updated_at = datetime('now')
+      WHERE slug = ?
+    `);
+    for (const policy of DEFAULT_POLICIES) {
+      updatePolicy.run(
+        policy.title,
+        policy.subtitle,
+        policy.contentMarkdown,
+        policy.metaDescription,
+        policy.slug
+      );
+    }
   }
 }
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AnalyticsProvider } from "@/components/AnalyticsProvider";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import { getSiteSettings } from "@/lib/repository";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
@@ -19,14 +20,14 @@ export const metadata: Metadata = {
     template: "%s | STAMINA BOOST",
   },
   description:
-    "Discover the STAMINA BOOST Complete Monthly Men's Wellness Combo featuring Wellness Oil, Herbal Powder, and Capsules in one convenient monthly pack. Transparent pricing, COD, Prepaid & Partial Payment.",
+    "Discover the STAMINA BOOST Complete Monthly Men's Wellness Combo featuring Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules in one convenient monthly pack. MRP ₹4,650 | 60.22% OFF | Offer Price ₹1,850.",
   keywords: [
     "Stamina Boost",
     "men's wellness combo",
     "monthly wellness pack",
-    "wellness oil",
-    "herbal powder",
-    "wellness capsules",
+    "Vigor Botanical Oil",
+    "Prana Herbal Blend",
+    "Ojas Daily Capsules",
     "India D2C wellness",
   ],
   alternates: {
@@ -44,13 +45,13 @@ export const metadata: Metadata = {
     siteName: "STAMINA BOOST",
     title: "STAMINA BOOST | Complete Monthly Men's Wellness Combo",
     description:
-      "Oil + Powder + Capsules in one thoughtfully presented monthly wellness combo pack. MRP ₹3,179 | 70% OFF | Offer Price ₹953.70.",
+      "Vigor Botanical Oil + Prana Herbal Blend + Ojas Daily Capsules. MRP ₹4,650 | 60.22% OFF | Offer Price ₹1,850. Extra 18% OFF Prepaid & 10% OFF Partial COD.",
     images: [
       {
         url: "/images/hero-combo.jpg",
         width: 1200,
         height: 900,
-        alt: "STAMINA BOOST Complete Monthly Wellness Combo - Oil, Powder and Capsules",
+        alt: "STAMINA BOOST Complete Monthly Wellness Combo - Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules",
       },
     ],
   },
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "STAMINA BOOST | Complete Monthly Men's Wellness Combo",
     description:
-      "Wellness Oil, Herbal Powder, and Capsules together in one convenient monthly combo pack.",
+      "Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules together in one monthly combo at ₹1,850.",
     images: ["/images/hero-combo.jpg"],
   },
 };
@@ -94,12 +95,14 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-[#FFF8ED] text-[#252A27] antialiased selection:bg-[#F47718]/20 selection:text-[#073F30]">
-        {children}
-        <AnalyticsProvider
-          gaMeasurementId={analytics.gaMeasurementId}
-          metaPixelId={analytics.metaPixelId}
-          consentBannerEnabled={analytics.consentBannerEnabled}
-        />
+        <LanguageProvider>
+          {children}
+          <AnalyticsProvider
+            gaMeasurementId={analytics.gaMeasurementId}
+            metaPixelId={analytics.metaPixelId}
+            consentBannerEnabled={analytics.consentBannerEnabled}
+          />
+        </LanguageProvider>
       </body>
     </html>
   );

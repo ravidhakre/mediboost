@@ -154,6 +154,7 @@ export const productInputSchema = z.object({
 
 export const pricingSettingsSchema = z.object({
   mrp: z.coerce.number().positive().max(1000000),
+  sellingPrice: z.coerce.number().positive().max(1000000).optional(),
   discountPercent: z.coerce.number().min(0).max(95),
   offerBanner: z.string().trim().min(2).max(200),
   promoStrip: z.string().trim().min(2).max(240),
@@ -166,6 +167,8 @@ export const paymentSettingsSchema = z.object({
   codEnabled: z.boolean(),
   prepaidEnabled: z.boolean(),
   partialEnabled: z.boolean(),
+  prepaidDiscountPercent: z.coerce.number().min(0).max(80).default(18),
+  partialDiscountPercent: z.coerce.number().min(0).max(80).default(10),
   partialAdvanceType: z.enum(["fixed", "percentage"]),
   partialAdvanceValue: z.coerce.number().positive().max(100000),
   partialMinAdvance: z.coerce.number().positive().max(100000),

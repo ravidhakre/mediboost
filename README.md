@@ -5,14 +5,11 @@ A full-stack, mobile-first D2C e-commerce platform built for **STAMINA BOOST** (
 ## Key Features
 
 - **Luxury Brand Identity & Original Product Graphics**: Strictly follows the approved Forest Green (`#073F30`), Supporting Green (`#145B43`), Vibrant Orange (`#F47718`), Light Orange (`#FFF0DF`), Warm Ivory (`#FFF8ED`), Pure White (`#FFFFFF`), and Charcoal (`#252A27`) palette with custom SVG brand logos and original studio product photography in `public/images/`.
-- **Dynamic Server-Validated Pricing**: Default Monthly Combo pricing (`MRP ₹3,179`, `70% OFF`, `Selling Price ₹953.70`, `Savings ₹2,225.30`) is calculated in exact integer paisa on the server—never silently rounded—and synchronized across the landing page, pricing section, checkout, order confirmation, and admin panel.
-- **Dedicated Checkout (`/checkout`)**:
-  - Live quantity selector and transparent order summary.
-  - Strict Indian mobile number (10-digit starting 6–9) and 6-digit PIN code validation.
-  - Idempotency key deduplication to prevent duplicate orders and duplicate payment processing.
-  - **Cash on Delivery (COD)**: Independent of the payment gateway (`Order Status: Pending Confirmation`, `Payment Status: Pending`).
-  - **Prepaid Online Payment**: Server-side gateway order creation + cryptographic signature & webhook verification.
-  - **Partial Payment**: Admin-configurable fixed or percentage advance + minimum advance enforcement; marks order `Partially Paid` (never falsely marked `Paid`) and displays the exact remaining balance and collection method.
+- **Dynamic Server-Validated Pricing & Payment Discounts**: Default Monthly Combo pricing (`MRP ₹4,650`, auto-calculated `60.22% OFF`, `Offer Price ₹1,850`, `Savings ₹2,800`) is calculated in exact integer paisa on the server across the entire storefront and checkout:
+  - **Cash on Delivery (COD)**: `₹1,850` (0% extra discount, payable at delivery).
+  - **Prepaid Online Payment**: Extra `18% OFF` on `₹1,850` → **`₹1,517`** (`₹333` extra savings) with server-side HMAC signature & webhook verification.
+  - **Partial Payment**: Extra `10% OFF` on `₹1,850` → **`₹1,665`** total (`₹100` online booking amount + **`₹1,565`** remaining via Cash on Delivery; marked `Partially Paid`, never `Paid`).
+- **Distinct Combo Products**: `Vigor Botanical Oil`, `Prana Herbal Blend`, and `Ojas Daily Capsules` inside the Complete Monthly Combo.
 - **Order Tracking (`/track-order`)**: Customers verify with Order ID + registered 10-digit mobile number to view live order status, payment status, remaining balance, courier tracking, and status timeline.
 - **Complete Protected Admin Panel (`/admin`)**:
   - Scrypt-hashed credentials, HMAC-signed database sessions, HTTP-only cookies, role hierarchy (`super_admin`, `manager`, `support`), and security audit logs.

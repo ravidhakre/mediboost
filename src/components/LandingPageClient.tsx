@@ -23,9 +23,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { SUPPORTED_LANGUAGES } from "@/lib/i18n";
 import {
   type CalculatedPricing,
+  calculatePaymentMethodPricing,
   formatINRPaisa,
+  formatPercent,
   type PartialPaymentBreakdown,
 } from "@/lib/pricing";
 import type {
@@ -36,6 +39,7 @@ import type {
   SiteSettingsBundle,
 } from "@/lib/types";
 import { FaqAccordion } from "./FaqAccordion";
+import { useLanguage } from "./LanguageProvider";
 import { ReviewsSection } from "./ReviewsSection";
 
 interface LandingPageClientProps {
@@ -134,6 +138,8 @@ export function LandingPageClient({
   faqs,
   reviews,
 }: LandingPageClientProps) {
+  const { lang, setLang, t } = useLanguage();
+
   useEffect(() => {
     trackEvent("landing_page_view", {
       product: comboProduct.slug,
@@ -142,12 +148,20 @@ export function LandingPageClient({
   }, [comboProduct.slug, pricing.unitSelling]);
 
   const mrpFormatted = formatINRPaisa(pricing.unitMrpPaisa);
-  const sellingFormatted = formatINRPaisa(pricing.unitSellingPaisa, {
-    forceDecimals: true,
-  });
-  const savingsFormatted = formatINRPaisa(pricing.unitSavingsPaisa, {
-    forceDecimals: true,
-  });
+  const sellingFormatted = formatINRPaisa(pricing.unitSellingPaisa);
+  const savingsFormatted = formatINRPaisa(pricing.unitSavingsPaisa);
+  const discountLabel = `${formatPercent(pricing.discountPercent)} OFF`;
+
+  const prepaidPreview = calculatePaymentMethodPricing(
+    pricing.totalSellingPaisa,
+    "prepaid",
+    settings.payment
+  );
+
+  const includedItemNames =
+    individualProducts.length > 0
+      ? individualProducts.map((p) => p.name)
+      : ["Vigor Botanical Oil", "Prana Herbal Blend", "Ojas Daily Capsules"];
 
   const handleShopClick = (source: string) => {
     trackEvent("shop_now_click", {
@@ -159,53 +173,83 @@ export function LandingPageClient({
   const banners = settings.banners;
 
   return (
-    <div className="pb-20 lg:pb-0">
+    <div>
+      {/* ================================================================= */}
+      {/* PAN-INDIA QUICK LANGUAGE SWITCHER BAR                             */}
+      {/* ================================================================= */}
+      <div className="border-b border-[#E6DAC6] bg-[#FFFFFF]/80">
+        <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
+          <span className="shrink-0 pr-1 text-[11px] font-bold text-[#535C57]">
+            भाषा / Language:
+          </span>
+          {SUPPORTED_LANGUAGES.map((item) => {
+            const active = lang === item.code;
+            return (
+              <button
+                key={item.code}
+                type="button"
+                onClick={() => setLang(item.code)}
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
+                  active
+                    ? "bg-[#073F30] text-[#FFF8ED] shadow-xs"
+                    : "bg-[#FFF8ED] text-[#073F30] hover:bg-[#FFF0DF]"
+                }`}
+              >
+                {item.nativeName}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* ================================================================= */}
       {/* PHASE 4: HERO SECTION                                             */}
       {/* ================================================================= */}
-      <section className="relative overflow-hidden bg-ivory-glow pb-12 pt-8 sm:pb-16 sm:pt-12 lg:pb-20 lg:pt-14">
+      <section className="relative overflow-hidden bg-ivory-glow pb-12 pt-7 sm:pb-16 sm:pt-10 lg:pb-20 lg:pt-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             {/* LEFT COLUMN */}
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#F47718]/30 bg-[#FFF0DF] px-4 py-1.5 text-xs font-extrabold tracking-[0.18em] text-[#073F30] uppercase">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#F47718]/30 bg-[#FFF0DF] px-4 py-1.5 text-xs font-extrabold tracking-[0.15em] text-[#073F30] uppercase">
                 <span className="h-2 w-2 rounded-full bg-[#F47718]" />
-                {settings.hero.label}
+                {lang === "en" ? settings.hero.label : t.hero.label}
               </div>
 
-              <h1 className="mt-5 font-serif text-4xl font-bold leading-[1.12] tracking-tight text-[#073F30] sm:text-5xl lg:text-[54px]">
-                {settings.hero.heading}
+              <h1 className="mt-4 font-serif text-3xl font-bold leading-[1.14] tracking-tight text-[#073F30] sm:text-5xl lg:text-[52px]">
+                {lang === "en" ? settings.hero.heading : t.hero.heading}
               </h1>
 
               <p className="mt-4 max-w-xl text-base leading-relaxed text-[#535C57] sm:text-lg">
-                {settings.hero.subheading}
+                {lang === "en" ? settings.hero.subheading : t.hero.subheading}
               </p>
 
               {/* Supporting Features */}
-              <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {settings.hero.features.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-center gap-2.5 text-sm font-semibold text-[#252A27]"
-                  >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#073F30] text-[#FFF8ED]">
-                      <Check className="h-3 w-3 stroke-[3]" />
-                    </span>
-                    {feature}
-                  </li>
-                ))}
+              <ul className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {(lang === "en" ? settings.hero.features : t.hero.features).map(
+                  (feature) => (
+                    <li
+                      key={feature}
+                      className="flex items-center gap-2.5 text-sm font-semibold text-[#252A27]"
+                    >
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#073F30] text-[#FFF8ED]">
+                        <Check className="h-3 w-3 stroke-[3]" />
+                      </span>
+                      {feature}
+                    </li>
+                  )
+                )}
               </ul>
 
-              {/* Promotional Pricing Card (Exact MRP ₹3,179 | 70% OFF | ₹953.70 | Save ₹2,225.30) */}
-              <div className="mt-7 rounded-2xl border border-[#E6DAC6] bg-[#FFFFFF] p-5 shadow-luxury">
+              {/* Promotional Pricing Card */}
+              <div className="mt-6 rounded-2xl border border-[#E6DAC6] bg-[#FFFFFF] p-5 shadow-luxury">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0E6D6] pb-3">
                   <span className="text-xs font-bold tracking-wider text-[#145B43] uppercase">
-                    Complete Monthly Combo (1 Month Pack)
+                    {t.hero.packTag}
                   </span>
                   {pricing.discountPercent > 0 && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#F47718] px-3 py-1 text-xs font-extrabold text-[#FFFFFF]">
                       <BadgePercent className="h-3.5 w-3.5" />
-                      {pricing.discountPercent}% OFF
+                      {discountLabel}
                     </span>
                   )}
                 </div>
@@ -213,7 +257,7 @@ export function LandingPageClient({
                 <div className="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-2 tabular-nums">
                   <div>
                     <span className="block text-[11px] font-semibold tracking-wider text-[#535C57] uppercase">
-                      Offer Price
+                      {t.hero.offerPrice}
                     </span>
                     <span className="font-serif text-3xl font-bold text-[#073F30] sm:text-4xl">
                       {sellingFormatted}
@@ -222,7 +266,7 @@ export function LandingPageClient({
 
                   <div>
                     <span className="block text-[11px] font-semibold tracking-wider text-[#535C57] uppercase">
-                      MRP
+                      {t.hero.mrp}
                     </span>
                     <span className="text-lg font-semibold text-[#535C57] line-through decoration-[#F47718]/80 decoration-2">
                       {mrpFormatted}
@@ -232,7 +276,7 @@ export function LandingPageClient({
                   {pricing.unitSavingsPaisa > 0 && (
                     <div className="rounded-xl bg-[#FFF0DF] px-3.5 py-1.5">
                       <span className="block text-[10px] font-bold tracking-wider text-[#073F30] uppercase">
-                        You Save
+                        {t.hero.youSave}
                       </span>
                       <span className="text-sm font-extrabold text-[#F47718]">
                         {savingsFormatted}
@@ -240,26 +284,46 @@ export function LandingPageClient({
                     </div>
                   )}
                 </div>
+
+                {/* Checkout Payment Discount Strip */}
+                <div className="mt-4 grid grid-cols-1 gap-2 border-t border-[#F0E6D6] pt-3.5 text-[11px] sm:grid-cols-2">
+                  <div className="rounded-xl bg-[#E8F3EE] px-3 py-2 font-semibold text-[#073F30]">
+                    {t.hero.prepaidTag}{" "}
+                    <strong className="text-[#145B43]">
+                      {formatINRPaisa(prepaidPreview.finalOrderTotalPaisa)}
+                    </strong>
+                  </div>
+                  <div className="rounded-xl bg-[#FFF0DF] px-3 py-2 font-semibold text-[#073F30]">
+                    {t.hero.partialTag}{" "}
+                    <strong className="text-[#F47718]">
+                      {formatINRPaisa(partialPreview.advancePaisa)}{" "}
+                      {t.pricingSection.bookingWord}
+                    </strong>
+                  </div>
+                </div>
               </div>
 
               {/* Hero CTAs */}
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Link
                   href="/checkout"
                   onClick={() => handleShopClick("hero_primary")}
-                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#F47718] px-8 py-4 text-sm font-extrabold tracking-wider text-[#FFFFFF] uppercase shadow-orange-glow transition hover:bg-[#DC640C]"
+                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#F47718] px-8 py-4 text-sm font-extrabold tracking-wider text-[#FFFFFF] uppercase shadow-orange-glow transition hover:bg-[#DC640C] tabular-nums"
                 >
                   <ShoppingBag className="h-4 w-4" />
-                  {settings.hero.primaryCta}
+                  {t.cta.orderNow} &ndash; {sellingFormatted}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a
                   href="#our-combo"
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[#073F30] bg-transparent px-7 py-3.5 text-sm font-bold tracking-wider text-[#073F30] uppercase transition hover:bg-[#073F30] hover:text-[#FFF8ED]"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[#073F30] bg-transparent px-6 py-3.5 text-sm font-bold tracking-wider text-[#073F30] uppercase transition hover:bg-[#073F30] hover:text-[#FFF8ED]"
                 >
-                  {settings.hero.secondaryCta}
+                  {t.cta.exploreCombo}
                 </a>
               </div>
+              <p className="mt-3 text-xs font-semibold text-[#145B43]">
+                {t.cta.fastOrderNote}
+              </p>
             </div>
 
             {/* RIGHT COLUMN: HERO PRODUCT SHOWCASE */}
@@ -272,10 +336,10 @@ export function LandingPageClient({
                   {/* Floating Vibrant Orange Offer Badge */}
                   <div className="absolute right-5 top-5 z-20 flex flex-col items-center justify-center rounded-2xl bg-[#F47718] px-4 py-2.5 text-center text-[#FFFFFF] shadow-orange-glow sm:right-7 sm:top-7">
                     <span className="text-[10px] font-bold tracking-widest uppercase opacity-90">
-                      Special Offer
+                      Combo Offer
                     </span>
-                    <span className="text-sm font-extrabold tracking-wide sm:text-base">
-                      {settings.hero.badgeText}
+                    <span className="text-sm font-extrabold tracking-wide sm:text-base tabular-nums">
+                      {discountLabel}
                     </span>
                   </div>
 
@@ -283,7 +347,7 @@ export function LandingPageClient({
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.5rem] bg-[#FFF8ED]">
                     <Image
                       src={settings.hero.imageUrl}
-                      alt="STAMINA BOOST Complete Monthly Combo featuring Wellness Oil, Herbal Powder, and Capsules"
+                      alt={`STAMINA BOOST Complete Monthly Combo featuring ${includedItemNames.join(", ")}`}
                       fill
                       priority
                       sizes="(max-width: 1024px) 100vw, 50vw"
@@ -293,19 +357,21 @@ export function LandingPageClient({
 
                   {/* Product Tags Under Visual */}
                   <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                    {[
-                      { name: "Wellness Oil", sub: "Dark Green Bottle" },
-                      { name: "Herbal Powder", sub: "Sealed Jar" },
-                      { name: "Capsules", sub: "Monthly Pack" },
-                    ].map((item) => (
+                    {includedItemNames.slice(0, 3).map((itemName, idx) => (
                       <div
-                        key={item.name}
-                        className="rounded-xl bg-[#FFF8ED] px-2.5 py-2"
+                        key={itemName}
+                        className="rounded-xl bg-[#FFF8ED] px-2 py-2"
                       >
                         <p className="text-xs font-bold text-[#073F30]">
-                          {item.name}
+                          {itemName}
                         </p>
-                        <p className="text-[11px] text-[#535C57]">{item.sub}</p>
+                        <p className="text-[11px] text-[#535C57]">
+                          {idx === 0
+                            ? "Botanical Oil"
+                            : idx === 1
+                            ? "Herbal Powder"
+                            : "Daily Capsules"}
+                        </p>
                       </div>
                     ))}
                   </div>
@@ -317,12 +383,12 @@ export function LandingPageClient({
 
         {/* Bottom Promotional Ribbon */}
         <div className="mt-10 bg-[#073F30] py-3.5 text-center sm:mt-14">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 text-xs font-extrabold tracking-[0.2em] text-[#FFF8ED] uppercase sm:text-sm">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 text-xs font-extrabold tracking-[0.16em] text-[#FFF8ED] uppercase sm:text-sm">
             <span className="text-[#F47718]">&diams;</span>
-            <span>{settings.hero.ribbonText}</span>
+            <span>{lang === "en" ? settings.hero.ribbonText : t.hero.ribbon}</span>
             <span className="hidden text-[#F47718] sm:inline">&diams;</span>
             <span className="hidden text-[#FFF0DF] sm:inline">
-              MRP {mrpFormatted} &rarr; OFFER PRICE {sellingFormatted}
+              MRP {mrpFormatted} &rarr; {t.hero.offerPrice} {sellingFormatted}
             </span>
             <span className="text-[#F47718]">&diams;</span>
           </div>
@@ -353,13 +419,13 @@ export function LandingPageClient({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <span className="inline-block rounded-full bg-[#FFF0DF] px-4 py-1 text-xs font-extrabold tracking-[0.2em] text-[#F47718] uppercase">
-              3-In-1 Monthly Pack
+              {t.comboSection.badge}
             </span>
             <h2 className="mt-3 font-serif text-3xl font-bold text-[#073F30] sm:text-4xl">
-              Discover Your Complete Monthly Combo
+              {t.comboSection.heading}
             </h2>
             <p className="mt-3 text-base text-[#535C57]">
-              Three product formats together in one convenient monthly pack.
+              {t.comboSection.subheading}
             </p>
           </div>
 
@@ -445,21 +511,17 @@ export function LandingPageClient({
 
               <div className="lg:col-span-7">
                 <span className="inline-block rounded-full border border-[#F47718]/50 bg-[#F47718]/15 px-4 py-1 text-xs font-extrabold tracking-[0.2em] text-[#F47718] uppercase">
-                  Complete 1-Month Bundle
+                  {t.comboSection.highlightBadge}
                 </span>
                 <h3 className="mt-4 font-serif text-3xl font-bold text-[#FFFFFF] sm:text-4xl">
-                  GET THE COMPLETE MONTHLY COMBO
+                  {t.comboSection.highlightHeading}
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#FFF8ED]/85 sm:text-base">
                   {comboProduct.description}
                 </p>
 
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {[
-                    "Stamina Boost Oil",
-                    "Stamina Boost Powder",
-                    "Stamina Boost Capsules",
-                  ].map((item) => (
+                  {includedItemNames.slice(0, 3).map((item) => (
                     <div
                       key={item}
                       className="flex items-center gap-2 rounded-xl border border-[#FFF8ED]/15 bg-[#145B43]/55 px-3.5 py-2.5 text-xs font-semibold text-[#FFF8ED]"
@@ -477,7 +539,7 @@ export function LandingPageClient({
                     className="inline-flex items-center gap-2.5 rounded-2xl bg-[#F47718] px-8 py-4 text-sm font-extrabold tracking-wider text-[#FFFFFF] uppercase shadow-orange-glow transition hover:bg-[#DC640C]"
                   >
                     <ShoppingBag className="h-4 w-4" />
-                    BUY MONTHLY COMBO
+                    {t.cta.getComboNow}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <div className="tabular-nums">
@@ -521,8 +583,8 @@ export function LandingPageClient({
               <div className="flex flex-col justify-between bg-[#073F30] p-7 text-[#FFF8ED] sm:p-9 lg:col-span-5">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="rounded-full bg-[#F47718] px-3.5 py-1 text-xs font-extrabold text-[#FFFFFF]">
-                      {pricing.discountPercent}% OFF
+                    <span className="rounded-full bg-[#F47718] px-3.5 py-1 text-xs font-extrabold text-[#FFFFFF] tabular-nums">
+                      {discountLabel}
                     </span>
                     <span className="text-xs font-semibold text-[#FFF0DF]">
                       Pack Duration: {comboProduct.packDuration}
@@ -544,15 +606,11 @@ export function LandingPageClient({
                   <p className="font-bold tracking-wider text-[#F47718] uppercase">
                     Included Inside Every Pack:
                   </p>
-                  <p className="text-[#FFF8ED]/90">
-                    1 &times; Stamina Boost Wellness Oil
-                  </p>
-                  <p className="text-[#FFF8ED]/90">
-                    1 &times; Stamina Boost Herbal Powder
-                  </p>
-                  <p className="text-[#FFF8ED]/90">
-                    1 &times; Stamina Boost Capsules
-                  </p>
+                  {includedItemNames.slice(0, 3).map((item) => (
+                    <p key={item} className="text-[#FFF8ED]/90">
+                      1 &times; {item}
+                    </p>
+                  ))}
                 </div>
               </div>
 
@@ -575,13 +633,13 @@ export function LandingPageClient({
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-[#535C57]">Promotional Discount</span>
+                      <span className="text-[#535C57]">Combo Discount</span>
                       <span className="rounded-md bg-[#FFF0DF] px-2.5 py-0.5 font-extrabold text-[#F47718]">
-                        {pricing.discountPercent}% OFF
+                        {discountLabel}
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-[#535C57]">Total Savings</span>
+                      <span className="text-[#535C57]">Total Combo Savings</span>
                       <span className="font-bold text-[#145B43]">
                         {savingsFormatted}
                       </span>
@@ -589,7 +647,7 @@ export function LandingPageClient({
                     <div className="flex items-center justify-between border-t border-[#E6DAC6] pt-3.5">
                       <div>
                         <span className="block text-xs font-bold tracking-wider text-[#073F30] uppercase">
-                          Selling Price
+                          Offer Price (COD Base)
                         </span>
                         <span className="text-[11px] text-[#535C57]">
                           Pack Duration: {comboProduct.packDuration}
@@ -601,35 +659,45 @@ export function LandingPageClient({
                     </div>
                   </div>
 
-                  {/* Available Payment Options Preview */}
-                  <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                    {settings.payment.codEnabled && (
-                      <div className="rounded-xl border border-[#E6DAC6] bg-[#FFFFFF] px-3 py-2.5 text-center">
-                        <p className="text-xs font-bold text-[#073F30]">
-                          Cash on Delivery
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-[#535C57]">
-                          Pay at delivery
-                        </p>
-                      </div>
-                    )}
+                  {/* Available Payment Options & Extra Discounts Preview */}
+                  <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3 tabular-nums">
                     {settings.payment.prepaidEnabled && (
-                      <div className="rounded-xl border border-[#E6DAC6] bg-[#FFFFFF] px-3 py-2.5 text-center">
-                        <p className="text-xs font-bold text-[#073F30]">
-                          Prepaid Online
+                      <div className="rounded-xl border-2 border-[#073F30] bg-[#E8F3EE]/70 px-3 py-2.5 text-center">
+                        <p className="text-[10px] font-extrabold tracking-wider text-[#145B43] uppercase">
+                          Extra {settings.payment.prepaidDiscountPercent}% OFF
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#535C57]">
-                          Full {sellingFormatted}
+                        <p className="mt-0.5 text-xs font-bold text-[#073F30]">
+                          Full Prepaid
+                        </p>
+                        <p className="mt-0.5 text-sm font-extrabold text-[#073F30]">
+                          {formatINRPaisa(prepaidPreview.finalOrderTotalPaisa)}
                         </p>
                       </div>
                     )}
                     {settings.payment.partialEnabled && (
-                      <div className="rounded-xl border border-[#F47718]/40 bg-[#FFF0DF]/65 px-3 py-2.5 text-center">
-                        <p className="text-xs font-bold text-[#073F30]">
-                          Partial Payment
+                      <div className="rounded-xl border-2 border-[#F47718]/60 bg-[#FFF0DF]/75 px-3 py-2.5 text-center">
+                        <p className="text-[10px] font-extrabold tracking-wider text-[#F47718] uppercase">
+                          Extra {settings.payment.partialDiscountPercent}% OFF
                         </p>
-                        <p className="mt-0.5 text-[11px] font-semibold text-[#F47718]">
-                          Pay {formatINRPaisa(partialPreview.advancePaisa)} now
+                        <p className="mt-0.5 text-xs font-bold text-[#073F30]">
+                          Partial ({formatINRPaisa(partialPreview.advancePaisa)} Booking)
+                        </p>
+                        <p className="mt-0.5 text-[11px] font-bold text-[#073F30]">
+                          Total {formatINRPaisa(partialPreview.totalPaisa)} (COD Bal{" "}
+                          {formatINRPaisa(partialPreview.remainingPaisa)})
+                        </p>
+                      </div>
+                    )}
+                    {settings.payment.codEnabled && (
+                      <div className="rounded-xl border border-[#E6DAC6] bg-[#FFFFFF] px-3 py-2.5 text-center">
+                        <p className="text-[10px] font-bold tracking-wider text-[#535C57] uppercase">
+                          Standard COD
+                        </p>
+                        <p className="mt-0.5 text-xs font-bold text-[#073F30]">
+                          Cash on Delivery
+                        </p>
+                        <p className="mt-0.5 text-sm font-extrabold text-[#073F30]">
+                          {sellingFormatted}
                         </p>
                       </div>
                     )}
@@ -643,12 +711,11 @@ export function LandingPageClient({
                     className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#F47718] px-8 py-4 text-base font-extrabold tracking-wide text-[#FFFFFF] shadow-orange-glow transition hover:bg-[#DC640C] tabular-nums"
                   >
                     <ShoppingBag className="h-5 w-5" />
-                    BUY NOW – {sellingFormatted}
+                    {t.cta.buyNow} &ndash; {sellingFormatted}
                     <ArrowRight className="h-5 w-5" />
                   </Link>
-                  <p className="mt-3 text-center text-xs text-[#535C57]">
-                    Exact pricing verified on server &bull; Instant Order ID &amp;
-                    Tracking
+                  <p className="mt-3 text-center text-xs font-medium text-[#535C57]">
+                    {t.pricingSection.trustLine}
                   </p>
                 </div>
               </div>
@@ -962,12 +1029,14 @@ export function LandingPageClient({
 
           <div className="mt-10 rounded-3xl bg-botanical-mesh p-7 text-center text-[#FFF8ED] sm:p-10">
             <h3 className="font-serif text-2xl font-bold text-[#FFFFFF] sm:text-3xl">
-              Ready to Order Your Monthly Wellness Combo?
+              {t.faqSection.bottomTitle}
             </h3>
             <p className="mx-auto mt-2.5 max-w-lg text-sm text-[#FFF8ED]/80">
-              Oil + Powder + Capsules together at {sellingFormatted} (MRP{" "}
-              {mrpFormatted}, {pricing.discountPercent}% OFF). Choose COD,
-              Prepaid, or Partial Payment at checkout.
+              {includedItemNames.join(" + ")} together at {sellingFormatted} (MRP{" "}
+              {mrpFormatted}, {discountLabel}). Save extra{" "}
+              {settings.payment.prepaidDiscountPercent}% on Prepaid (
+              {formatINRPaisa(prepaidPreview.finalOrderTotalPaisa)}) or{" "}
+              {settings.payment.partialDiscountPercent}% on ₹100 Partial Booking.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
@@ -976,47 +1045,18 @@ export function LandingPageClient({
                 className="inline-flex items-center gap-2 rounded-2xl bg-[#F47718] px-8 py-4 text-sm font-extrabold tracking-wider text-[#FFFFFF] uppercase shadow-orange-glow transition hover:bg-[#DC640C]"
               >
                 <ShoppingBag className="h-4 w-4" />
-                ORDER NOW – {sellingFormatted}
+                {t.cta.orderNow} &ndash; {sellingFormatted}
               </Link>
               <Link
                 href="/contact"
                 className="inline-flex items-center gap-2 rounded-2xl border border-[#FFF8ED]/30 px-6 py-4 text-sm font-bold text-[#FFF8ED] transition hover:border-[#F47718] hover:text-[#F47718]"
               >
-                Contact Support
+                {t.faqSection.contactSupport}
               </Link>
             </div>
           </div>
         </div>
       </section>
-
-      {/* ================================================================= */}
-      {/* PHASE 19: STICKY MOBILE SHOP NOW BAR                              */}
-      {/* ================================================================= */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#E6DAC6] bg-[#FFFFFF]/95 px-4 py-3 shadow-[0_-8px_24px_rgba(7,63,48,0.12)] backdrop-blur-md lg:hidden">
-        <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
-          <div className="tabular-nums">
-            <div className="flex items-center gap-1.5">
-              <span className="font-serif text-xl font-bold text-[#073F30]">
-                {sellingFormatted}
-              </span>
-              <span className="rounded bg-[#FFF0DF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#F47718]">
-                {pricing.discountPercent}% OFF
-              </span>
-            </div>
-            <p className="text-[11px] text-[#535C57]">
-              MRP <span className="line-through">{mrpFormatted}</span> &bull; 3-Unit Combo
-            </p>
-          </div>
-          <Link
-            href="/checkout"
-            onClick={() => handleShopClick("mobile_sticky_bar")}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#F47718] px-5 py-3 text-xs font-extrabold tracking-wider text-[#FFFFFF] uppercase shadow-orange-glow"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            SHOP NOW
-          </Link>
-        </div>
-      </div>
     </div>
   );
 }

@@ -1,12 +1,21 @@
+import { computeDiscountPercent } from "./pricing";
 import type { SiteSettingsBundle } from "./types";
+
+const DEFAULT_MRP = 4650;
+const DEFAULT_SELLING_PRICE = 1850;
+const DEFAULT_DISCOUNT_PERCENT = computeDiscountPercent(
+  DEFAULT_MRP,
+  DEFAULT_SELLING_PRICE
+); // 60.22%
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
   pricing: {
-    mrp: 3179,
-    discountPercent: 70,
-    offerBanner: "LIMITED TIME OFFER – UP TO 70% OFF",
+    mrp: DEFAULT_MRP,
+    sellingPrice: DEFAULT_SELLING_PRICE,
+    discountPercent: DEFAULT_DISCOUNT_PERCENT,
+    offerBanner: `LIMITED TIME OFFER – ${DEFAULT_DISCOUNT_PERCENT}% OFF`,
     promoStrip:
-      "Premium Wellness Combo | Pan India Delivery | Secure Payment | Dedicated Support",
+      "Complete Monthly Combo ₹1,850 | Extra 18% OFF on Full Prepaid | ₹100 Booking + 10% OFF on Partial COD",
     promotionalText: "Special Offer on Stamina Boost Monthly Combo",
     offerActive: true,
     comboProductSlug: "stamina-boost-monthly-combo",
@@ -15,38 +24,40 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
     codEnabled: true,
     prepaidEnabled: true,
     partialEnabled: true,
+    prepaidDiscountPercent: 18,
+    partialDiscountPercent: 10,
     partialAdvanceType: "fixed",
-    partialAdvanceValue: 200,
+    partialAdvanceValue: 100,
     partialMinAdvance: 100,
     remainingCollectionMethod:
-      "Remaining balance collection instructions are confirmed with you prior to dispatch based on your delivery PIN code and enabled collection options.",
+      "Pay ₹100 online booking amount today and pay the remaining balance via Cash on Delivery upon delivery.",
     codNote:
-      "Pay the full order amount at delivery where Cash on Delivery serviceability is confirmed.",
+      "Pay the full ₹1,850 order amount via Cash on Delivery upon delivery (no additional online discount).",
   },
   hero: {
     label: "MEN'S WELLNESS COMBO",
     heading: "Make Your Wellness a Priority with Stamina Boost",
     subheading:
-      "Discover a thoughtfully designed monthly wellness combo featuring Oil, Powder and Capsules in one convenient pack.",
+      "Discover a thoughtfully designed monthly wellness combo featuring Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules in one convenient pack.",
     imageUrl: "/images/hero-combo.jpg",
-    badgeText: "UP TO 70% OFF",
-    ribbonText: "LIMITED TIME OFFER – UP TO 70% OFF",
+    badgeText: `${DEFAULT_DISCOUNT_PERCENT}% OFF`,
+    ribbonText: `LIMITED TIME OFFER – ${DEFAULT_DISCOUNT_PERCENT}% OFF + UP TO EXTRA 18% OFF ONLINE`,
     primaryCta: "SHOP NOW",
     secondaryCta: "EXPLORE THE COMBO",
     features: [
       "Complete Monthly Combo",
-      "Three Product Formats",
-      "Convenient Wellness Routine",
-      "Quality-Focused Product Information",
+      "Three Distinct Wellness Formats",
+      "Extra 18% OFF on Full Prepaid",
+      "₹100 Booking + 10% OFF Partial COD",
     ],
   },
   banners: [
     {
       id: "banner-1",
-      eyebrow: "UP TO 70% OFF",
+      eyebrow: `${DEFAULT_DISCOUNT_PERCENT}% OFF COMBO`,
       title: "Special Offer on Stamina Boost Monthly Combo",
       subtitle:
-        "Transparent MRP pricing with automatic savings calculated on every combo pack.",
+        "MRP ₹4,650 now at ₹1,850—plus unlock an extra 18% OFF on full online payment or 10% OFF with ₹100 booking.",
       ctaText: "SHOP MONTHLY COMBO",
       ctaHref: "/checkout",
       theme: "forest",
@@ -55,7 +66,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
     {
       id: "banner-2",
       eyebrow: "YOUR COMPLETE MONTHLY WELLNESS COMBO",
-      title: "Oil + Powder + Capsules",
+      title: "Vigor Oil + Prana Blend + Ojas Capsules",
       subtitle:
         "Three complementary product formats thoughtfully packed together for a streamlined monthly routine.",
       ctaText: "EXPLORE THE COMBO",
@@ -76,10 +87,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
     },
     {
       id: "banner-4",
-      eyebrow: "ORDER YOUR COMBO TODAY",
+      eyebrow: "SAVE MORE AT CHECKOUT",
       title: "Choose Your Preferred Payment Method",
       subtitle:
-        "Order with Cash on Delivery, secure Prepaid online payment, or flexible Partial Payment options.",
+        "Full Prepaid gets 18% extra OFF (₹1,517), Partial Payment gets 10% extra OFF (₹100 booking + ₹1,565 COD), or pay ₹1,850 on COD.",
       ctaText: "PROCEED TO CHECKOUT",
       ctaHref: "/checkout",
       theme: "warm",
@@ -92,14 +103,14 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
       icon: "package",
       title: "Complete Monthly Combo",
       description:
-        "Receive Wellness Oil, Herbal Powder, and Capsules together in one unified 1-month pack without purchasing items separately.",
+        "Receive Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules together in one unified 1-month pack.",
     },
     {
       id: "benefit-2",
       icon: "layers",
       title: "Multiple Product Formats",
       description:
-        "Designed across three convenient formats—topical oil, herbal powder, and capsules—to suit structured daily lifestyle habits.",
+        "Designed across three distinct formats—topical oil, herbal powder blend, and daily capsules—for structured lifestyle habits.",
     },
     {
       id: "benefit-3",
@@ -125,9 +136,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
     {
       id: "benefit-6",
       icon: "credit-card",
-      title: "Flexible Payment Options",
+      title: "Flexible Payment Savings",
       description:
-        "Choose between Cash on Delivery, full Prepaid online payment, or configurable Partial Payment at checkout.",
+        "Choose Cash on Delivery (₹1,850), ₹100 Booking Partial Payment (extra 10% OFF), or Full Prepaid (extra 18% OFF).",
     },
   ],
   howToUse: [
@@ -135,7 +146,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
       stepNumber: 1,
       title: "Explore Your Combo",
       description:
-        "Unbox your Stamina Boost Monthly Combo and verify all three sealed units—Wellness Oil, Herbal Powder, and Capsules—along with the outer pack leaflet.",
+        "Unbox your Stamina Boost Monthly Combo and verify all three sealed units—Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules—along with the outer pack leaflet.",
       note: "Check tamper-evident seals and manufacturing/batch details printed on each unit.",
     },
     {
@@ -155,7 +166,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
   ],
   about: {
     heading: "About Stamina Boost",
-    body: "Stamina Boost is a men's wellness brand focused on providing thoughtfully presented wellness products in convenient combo packs. Our monthly combo brings together Oil, Powder and Capsules in one convenient package.",
+    body: "Stamina Boost is a men's wellness brand focused on providing thoughtfully presented wellness products in convenient combo packs. Our monthly combo brings together Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules in one convenient package.",
     extendedBody:
       "We believe modern men's wellness begins with clarity, honest pricing, and respect for the customer. Every detail of the Stamina Boost Monthly Combo is built around straightforward ordering, transparent pricing, and clear communication from checkout to doorstep delivery.",
     imageUrl: "/images/about-brand.jpg",
@@ -168,7 +179,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
       {
         title: "Transparent Pricing",
         description:
-          "Clear MRP, discount percentage, exact offer price, and savings shown at every step.",
+          "Clear MRP, auto-calculated discount percentage, exact offer price, and online payment savings shown at every step.",
       },
       {
         title: "Honest Communication",
@@ -195,7 +206,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsBundle = {
   },
   footer: {
     description:
-      "A men's wellness brand offering thoughtfully presented Wellness Oil, Herbal Powder, and Capsules together in one convenient Monthly Combo Pack.",
+      "A men's wellness brand offering thoughtfully presented Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules together in one convenient Monthly Combo Pack.",
     copyrightText:
       "© 2026 STAMINA BOOST. All rights reserved. Operated by [INSERT REGISTERED LEGAL ENTITY NAME].",
     businessNotice:
@@ -216,35 +227,36 @@ export const DEFAULT_PRODUCTS = [
   {
     slug: "stamina-boost-monthly-combo",
     name: "STAMINA BOOST COMPLETE MONTHLY COMBO",
-    subtitle: "Wellness Oil + Herbal Powder + Capsules (1 Month Pack)",
+    subtitle: "Vigor Botanical Oil + Prana Herbal Blend + Ojas Daily Capsules (1 Month Pack)",
     category: "combo" as const,
     shortDescription:
-      "Complete 1-month men's wellness combo combining Stamina Boost Wellness Oil, Herbal Powder, and Capsules in one convenient pack.",
+      "Complete 1-month men's wellness combo combining Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules in one convenient pack.",
     description:
-      "The Stamina Boost Complete Monthly Combo brings together all three product formats—Wellness Oil, Herbal Powder, and Capsules—into one streamlined 1-month package. Designed for clarity and convenience, every combo displays transparent MRP, discount percentage, and exact payable pricing.",
-    quantityLabel: "3-Unit Monthly Pack (Oil + Powder + Capsules)",
+      "The Stamina Boost Complete Monthly Combo brings together three distinct product formats—Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules—into one streamlined 1-month package with transparent pricing and extra savings on online checkout.",
+    quantityLabel: "3-Unit Monthly Pack (Vigor Oil + Prana Blend + Ojas Capsules)",
     packDuration: "1 Month",
     ingredients:
-      "[EDITABLE PLACEHOLDER: Verified ingredients for Oil, Powder, and Capsules will be updated here directly from the approved manufacturer product labels before launch.]",
+      "[EDITABLE PLACEHOLDER: Verified ingredients for Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules will be updated here directly from the approved manufacturer product labels before launch.]",
     usageInstructions:
-      "[EDITABLE PLACEHOLDER: Follow the manufacturer's verified usage directions printed on each unit inside the Stamina Boost Monthly Combo pack.]",
+      "[EDITABLE PLACEHOLDER: Follow the manufacturer's verified usage directions printed on each unit inside the Complete Monthly Combo pack.]",
     imageUrl: "/images/combo-pack.jpg",
-    mrp: 3179,
-    discountPercent: 70,
+    mrp: DEFAULT_MRP,
+    sellingPrice: DEFAULT_SELLING_PRICE,
+    discountPercent: DEFAULT_DISCOUNT_PERCENT,
     stock: 250,
     isVisible: true,
     isFeaturedCombo: true,
     sortOrder: 0,
   },
   {
-    slug: "stamina-boost-oil",
-    name: "STAMINA BOOST OIL",
+    slug: "vigor-botanical-oil",
+    name: "Vigor Botanical Oil",
     subtitle: "Men's Wellness Oil • Part of the Monthly Combo",
     category: "individual" as const,
     shortDescription:
-      "A thoughtfully packaged wellness oil included in the Stamina Boost Monthly Combo pack.",
+      "A thoughtfully packaged topical botanical oil included in the Monthly Combo pack.",
     description:
-      "Stamina Boost Oil is presented in a dark forest-green bottle engineered to protect formulation integrity and fit neatly into a daily personal wellness routine.",
+      "Vigor Botanical Oil is presented in a dark forest-green glass bottle engineered to protect formulation integrity and fit neatly into a daily personal wellness routine.",
     quantityLabel: "[INSERT NET VOLUME, e.g. Verified on Pack]",
     packDuration: "1 Month",
     ingredients:
@@ -252,22 +264,23 @@ export const DEFAULT_PRODUCTS = [
     usageInstructions:
       "[EDITABLE PLACEHOLDER: For external/recommended usage strictly as printed on the product bottle label.]",
     imageUrl: "/images/product-oil.jpg",
-    mrp: 1099,
-    discountPercent: 70,
+    mrp: 1550,
+    sellingPrice: 620,
+    discountPercent: 60,
     stock: 250,
     isVisible: true,
     isFeaturedCombo: false,
     sortOrder: 1,
   },
   {
-    slug: "stamina-boost-powder",
-    name: "STAMINA BOOST POWDER",
+    slug: "prana-herbal-blend",
+    name: "Prana Herbal Blend",
     subtitle: "Herbal Wellness Powder • Part of the Monthly Combo",
     category: "individual" as const,
     shortDescription:
-      "A convenient herbal powder format included inside the Stamina Boost Monthly Combo pack.",
+      "A convenient daily herbal powder blend included inside the Monthly Combo pack.",
     description:
-      "Stamina Boost Powder comes in a sealed dark green container with an easy-grip vibrant orange lid, built to keep your monthly wellness routine organized and accessible.",
+      "Prana Herbal Blend comes in a sealed dark green container with an easy-grip vibrant orange lid, built to keep your monthly wellness routine organized and accessible.",
     quantityLabel: "[INSERT NET WEIGHT, e.g. Verified on Pack]",
     packDuration: "1 Month",
     ingredients:
@@ -275,22 +288,23 @@ export const DEFAULT_PRODUCTS = [
     usageInstructions:
       "[EDITABLE PLACEHOLDER: Follow the verified preparation and usage instructions printed on the container label.]",
     imageUrl: "/images/product-powder.jpg",
-    mrp: 1040,
-    discountPercent: 70,
+    mrp: 1550,
+    sellingPrice: 615,
+    discountPercent: 60.32,
     stock: 250,
     isVisible: true,
     isFeaturedCombo: false,
     sortOrder: 2,
   },
   {
-    slug: "stamina-boost-capsules",
-    name: "STAMINA BOOST CAPSULES",
+    slug: "ojas-daily-capsules",
+    name: "Ojas Daily Capsules",
     subtitle: "Wellness Capsules • Part of the Monthly Combo",
     category: "individual" as const,
     shortDescription:
-      "Easy-to-carry capsule format included in the Stamina Boost Monthly Combo pack.",
+      "Easy-to-carry capsule format included in the Monthly Combo pack.",
     description:
-      "Stamina Boost Capsules are packed in a protective dark forest-green apothecary bottle, making them convenient for structured everyday routines at home or while travelling.",
+      "Ojas Daily Capsules are packed in a protective dark forest-green apothecary bottle, making them convenient for structured everyday routines at home or while travelling.",
     quantityLabel: "[INSERT CAPSULE COUNT, e.g. Verified on Pack]",
     packDuration: "1 Month",
     ingredients:
@@ -298,8 +312,9 @@ export const DEFAULT_PRODUCTS = [
     usageInstructions:
       "[EDITABLE PLACEHOLDER: Follow the verified recommended usage printed on the bottle label or consult a qualified professional.]",
     imageUrl: "/images/product-capsules.jpg",
-    mrp: 1040,
-    discountPercent: 70,
+    mrp: 1550,
+    sellingPrice: 615,
+    discountPercent: 60.32,
     stock: 250,
     isVisible: true,
     isFeaturedCombo: false,
@@ -311,49 +326,49 @@ export const DEFAULT_FAQS = [
   {
     question: "What is included in the Stamina Boost Monthly Combo?",
     answer:
-      "The Stamina Boost Complete Monthly Combo includes all three product formats together in one 1-month pack: Stamina Boost Oil, Stamina Boost Powder, and Stamina Boost Capsules.",
+      "The Stamina Boost Complete Monthly Combo includes three distinct product formats together in one 1-month pack: Vigor Botanical Oil, Prana Herbal Blend (Powder), and Ojas Daily Capsules.",
     sortOrder: 1,
   },
   {
     question: "Which products are included?",
     answer:
-      "Each combo pack contains three individual units: (1) Stamina Boost Wellness Oil, (2) Stamina Boost Herbal Powder, and (3) Stamina Boost Capsules. Exact net quantities and verified ingredients are printed on the physical product packaging.",
+      "Each combo pack contains three individual units: (1) Vigor Botanical Oil, (2) Prana Herbal Blend, and (3) Ojas Daily Capsules. Exact net quantities and verified ingredients are printed on the physical product packaging.",
     sortOrder: 2,
   },
   {
     question: "What is the price of the monthly combo?",
     answer:
-      "The MRP of the Stamina Boost Complete Monthly Combo is ₹3,179. With the current 70% discount offer active, the offer price is ₹953.70, saving you ₹2,225.30 per pack. All totals are calculated transparently at checkout.",
+      "The MRP of the Stamina Boost Complete Monthly Combo is ₹4,650. With the active 60.22% combo discount, the base offer price is ₹1,850 (saving ₹2,800). You can save even more at checkout: pay ₹1,517 with Full Prepaid (extra 18% OFF) or ₹1,665 with Partial Payment (extra 10% OFF, ₹100 booking online + ₹1,565 Cash on Delivery).",
     sortOrder: 3,
   },
   {
     question: "How much discount is available?",
     answer:
-      "Currently, a 70% discount is applied on the ₹3,179 MRP, bringing the selling price to ₹953.70 (total savings of ₹2,225.30). Offer availability is managed transparently on our pricing section and checkout page.",
+      "You get 60.22% OFF on the ₹4,650 MRP (base offer price ₹1,850). Additionally, Full Prepaid online payment unlocks an extra 18% discount (₹1,517 total) and Partial Payment unlocks an extra 10% discount (₹1,665 total with ₹100 online booking).",
     sortOrder: 4,
   },
   {
     question: "How can I place an order?",
     answer:
-      "Click any 'Shop Now' or 'Buy Monthly Combo' button to go to our dedicated checkout page (/checkout). Select your quantity, enter your delivery details with a valid Indian mobile number and PIN code, choose your preferred payment method, and click 'Place My Order'.",
+      "Click any 'Shop Now' or 'Buy Monthly Combo' button to go to our dedicated checkout page (/checkout). Select your quantity, enter your delivery details with a valid Indian mobile number and PIN code, choose your preferred payment method (Full Prepaid, ₹100 Partial Booking, or Cash on Delivery), and click 'Place My Order'.",
     sortOrder: 5,
   },
   {
     question: "Is Cash on Delivery available?",
     answer:
-      "Yes, Cash on Delivery (COD) is available on serviceable PIN codes when enabled in checkout. COD orders are created with Pending Confirmation status and Payment Status as Pending, and you pay the exact order amount upon delivery.",
+      "Yes, Cash on Delivery (COD) is available at the standard offer price of ₹1,850 per combo on serviceable PIN codes. COD orders are created with Pending Confirmation status and Payment Status as Pending, and you pay upon delivery.",
     sortOrder: 6,
   },
   {
     question: "Can I pay partially?",
     answer:
-      "Yes, when Partial Payment is enabled at checkout, you can pay the configured advance amount online via our payment gateway. Once verified, your order is marked 'Partially Paid' and displays the exact remaining balance along with the confirmed balance collection method.",
+      "Yes! With Partial Payment, you receive an extra 10% discount on the ₹1,850 offer price (making the order total ₹1,665). You pay only ₹100 booking amount online to confirm your order, and pay the remaining ₹1,565 via Cash on Delivery when your pack arrives. Once verified, your order is marked 'Partially Paid'.",
     sortOrder: 7,
   },
   {
     question: "How can I track my order?",
     answer:
-      "Visit our Order Tracking page (/track-order) and enter your unique Order ID along with the 10-digit mobile number used during checkout. You can view your order status, payment status, remaining balance, and courier tracking details.",
+      "Visit our Order Tracking page (/track-order) and enter your unique Order ID along with the 10-digit mobile number used during checkout. You can view your order status, payment status, remaining COD balance, and courier tracking details.",
     sortOrder: 8,
   },
   {
@@ -365,7 +380,7 @@ export const DEFAULT_FAQS = [
   {
     question: "What is the return and refund policy?",
     answer:
-      "Because wellness products are personal-care/consumable items, unopened and tampered-free items or verified damaged/wrong deliveries are eligible for review as detailed in our Return & Refund Policy (/return-refund-policy). Approved refunds for prepaid or partial advance amounts are processed back to the original payment method within the stated banking timelines.",
+      "Because wellness products are personal-care/consumable items, unopened and tamper-free items or verified damaged/wrong deliveries are eligible for review as detailed in our Return & Refund Policy (/return-refund-policy). Approved refunds for prepaid or ₹100 partial booking amounts are processed back to the original payment method within the stated banking timelines.",
     sortOrder: 10,
   },
   {
@@ -403,7 +418,7 @@ When you browse our website or place an order, we may collect:
 
 We use your personal information strictly for legitimate business purposes:
 - Processing, confirming, packing, and shipping your orders.
-- Verifying prepaid and partial advance payments and preventing duplicate or fraudulent transactions.
+- Verifying prepaid and partial advance booking payments and preventing duplicate or fraudulent transactions.
 - Providing order status updates and enabling secure Order Tracking via your Order ID and mobile number.
 - Responding to customer support requests, cancellation requests, and refund inquiries.
 - Complying with legal, tax, accounting, and consumer protection obligations in India.
@@ -450,29 +465,28 @@ By accessing or placing an order on the STAMINA BOOST website operated by **[INS
 
 - You must be at least 18 years of age and legally capable of entering into a binding contract under the Indian Contract Act, 1872 to place an order.
 - Product images shown on the website may include conceptual packaging until final verified manufacturer labels are uploaded. Always review the actual printed packaging for verified ingredients, net quantity, batch number, and manufacturer details upon receipt.
-- STAMINA BOOST products are presented as men's wellness lifestyle products. We make no medical, diagnostic, therapeutic, or guaranteed performance claims.
+- STAMINA BOOST products (Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules) are presented as men's wellness lifestyle products. We make no medical, diagnostic, therapeutic, or guaranteed performance claims.
 
 ## 3. Pricing, MRP & Discounts
 
-- All prices are displayed in Indian Rupees (INR / ₹) and are calculated dynamically on our servers from the active MRP and discount percentage.
-- Exact decimal amounts (for example, MRP ₹3,179 with 70% discount = ₹953.70, savings ₹2,225.30) are maintained consistently across the website, checkout, and order confirmation without silent rounding.
+- All prices are displayed in Indian Rupees (INR / ₹) and are calculated dynamically on our servers from the active MRP and offer price.
+- Base combo pricing (MRP ₹4,650, Offer Price ₹1,850, auto-calculated 60.22% OFF, savings ₹2,800) and payment-method additional discounts are enforced identically on the server across checkout, order confirmation, and order tracking.
 - We reserve the right to update MRP, promotional discounts, or offer availability prospectively; any confirmed order is honored at the price locked at the time of order creation.
 
 ## 4. Payment Methods & Rules
 
 ### A. Cash on Delivery (COD)
-- Available on eligible PIN codes when enabled at checkout.
+- Available on eligible PIN codes at the base offer price (₹1,850 per combo, 0% additional online discount).
 - Orders placed via COD are initially marked **Pending Confirmation** with Payment Status **Pending**.
 - Customers must provide accurate address and reachable mobile contact details so our team or courier can confirm and complete delivery.
 
-### B. Prepaid Online Payment
-- Full order amount is collected through our configured payment gateway.
+### B. Prepaid Online Payment (Extra 18% OFF)
+- Full order amount after the configured 18% additional prepaid discount (₹1,517 per combo) is collected through our configured payment gateway.
 - An order is marked **Paid** only after server-side signature or webhook verification from the payment gateway.
 
-### C. Partial Payment
-- Where enabled, customers may pay a clearly disclosed advance amount online via our payment gateway.
-- After verified advance payment, the order Payment Status is updated to **Partially Paid** (never marked as fully paid until the full balance is received).
-- The exact remaining balance and the applicable balance collection method are displayed transparently on checkout, order confirmation, and order tracking.
+### C. Partial Payment (Extra 10% OFF + ₹100 Booking Online)
+- Customers receive the configured 10% additional discount on the base offer price (₹1,665 per combo), pay the ₹100 booking amount online via our payment gateway, and pay the remaining ₹1,565 via Cash on Delivery upon delivery.
+- After verified online booking payment, the order Payment Status is updated to **Partially Paid** (never marked as fully paid until the full balance is received).
 
 ## 5. Order Confirmation & Right to Refuse
 
@@ -561,7 +575,7 @@ Once an order reaches **Packed**, **Shipped**, or **Out for Delivery** status, i
 
 - **Cash on Delivery (COD) Orders:** No online payment was collected; cancelled orders incur no charge.
 - **Prepaid Orders:** If cancelled before dispatch, 100% of the verified amount paid is refunded to the original payment method within **[INSERT REFUND TIMELINE, e.g. 5–7 business days]** depending on your bank/payment provider.
-- **Partial Payment Orders:** If cancelled before dispatch, the verified advance amount paid online is refunded to the original payment source within **[INSERT REFUND TIMELINE, e.g. 5–7 business days]**.
+- **Partial Payment Orders:** If cancelled before dispatch, the verified ₹100 booking amount paid online is refunded to the original payment source within **[INSERT REFUND TIMELINE, e.g. 5–7 business days]**.
 
 ## 4. Seller-Initiated Cancellations
 
@@ -570,7 +584,7 @@ STAMINA BOOST reserves the right to cancel an order if:
 - Required order confirmation cannot be completed for COD orders.
 - Product stock becomes unexpectedly unavailable or an obvious technical pricing anomaly occurs.
 
-In any seller-initiated cancellation where an online payment (Prepaid or Partial Advance) was already verified, a full refund of the paid amount will be initiated promptly to your original payment method.`,
+In any seller-initiated cancellation where an online payment (Prepaid or Partial Booking) was already verified, a full refund of the paid amount will be initiated promptly to your original payment method.`,
   },
   {
     slug: "return-refund-policy",
@@ -581,7 +595,7 @@ In any seller-initiated cancellation where an online payment (Prepaid or Partial
       "Read STAMINA BOOST's Return & Refund Policy for wellness combo packs, including eligibility, inspection process, and refund timelines.",
     contentMarkdown: `## 1. Hygiene & Wellness Product Return Eligibility
 
-STAMINA BOOST products (Wellness Oil, Herbal Powder, and Capsules) fall under personal wellness categories where product safety and tamper-evident sealing are paramount. Accordingly, returns or replacements are eligible under the following conditions:
+STAMINA BOOST products (Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules) fall under personal wellness categories where product safety and tamper-evident sealing are paramount. Accordingly, returns or replacements are eligible under the following conditions:
 - You received a **physically damaged, leaking, or broken** product.
 - You received an **incorrect or incomplete combo** (missing one of the three items).
 - The product delivered is **expired or has a broken manufacturer seal** upon arrival.
@@ -603,7 +617,7 @@ Our customer support team will review your request within **[INSERT REVIEW TIME,
 
 Once the returned item passes verification (or immediately upon approval for verified transit damage where return pickup is not required):
 - **Prepaid Orders:** Refunded to your original payment method (UPI/card/net-banking/wallet) within **[INSERT TIMELINE, e.g. 5–7 business days]** after approval.
-- **Partial Payment Orders:** The verified online advance paid (or applicable refunded amount) is credited back to the original payment instrument within **[INSERT TIMELINE, e.g. 5–7 business days]**.
+- **Partial Payment Orders:** The verified online booking advance paid (or applicable refunded amount) is credited back to the original payment instrument within **[INSERT TIMELINE, e.g. 5–7 business days]**.
 - **Cash on Delivery (COD) Orders:** Refunds for eligible paid COD orders are processed via bank transfer / UPI after collecting verified bank/UPI details from the registered customer within **[INSERT TIMELINE, e.g. 5–7 business days]**.
 
 ## 5. Non-Refundable / Deductions Notice
@@ -628,7 +642,7 @@ All content provided on the STAMINA BOOST website—including product descriptio
 
 ## 2. No Unsupported Medical or Performance Claims
 
-STAMINA BOOST is marketed as a men's wellness lifestyle combo pack (Oil, Powder, and Capsules). We do **not** claim or guarantee:
+STAMINA BOOST is marketed as a men's wellness lifestyle combo pack (Vigor Botanical Oil, Prana Herbal Blend, and Ojas Daily Capsules). We do **not** claim or guarantee:
 - Guaranteed sexual performance or permanent results.
 - Cure, treatment, or prevention of medical or clinical conditions.
 - Zero side effects for every individual.

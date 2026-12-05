@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { formatINRPaisa } from "@/lib/pricing";
+import { useLanguage } from "./LanguageProvider";
 
 const TIMELINE_STEPS = [
   "Pending Confirmation",
@@ -69,6 +70,7 @@ interface TrackedResponse {
 }
 
 export function TrackOrderClient() {
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const [orderNumber, setOrderNumber] = useState(
     searchParams.get("order") || ""
@@ -124,14 +126,13 @@ export function TrackOrderClient() {
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
       <div className="text-center">
         <span className="inline-block rounded-full bg-[#FFF0DF] px-4 py-1 text-xs font-extrabold tracking-[0.2em] text-[#F47718] uppercase">
-          Live Order Lookup
+          {t.track.badge}
         </span>
         <h1 className="mt-3 font-serif text-3xl font-bold text-[#073F30] sm:text-4xl">
-          Track Your Stamina Boost Order
+          {t.track.heading}
         </h1>
         <p className="mx-auto mt-2.5 max-w-xl text-sm text-[#535C57] sm:text-base">
-          Verify your identity with your Order ID and registered 10-digit mobile
-          number to view live status, courier details, and payment balance.
+          {t.track.subheading}
         </p>
       </div>
 

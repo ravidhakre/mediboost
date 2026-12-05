@@ -19,7 +19,10 @@ import type { GatewayPublicConfig } from "@/lib/payment-gateway";
 import {
   calculateFromSettings,
   calculatePartialPayment,
+  calculatePaymentMethodPricing,
+  computeDiscountPercent,
   formatINRPaisa,
+  formatPercent,
 } from "@/lib/pricing";
 import type {
   AdminUser,
@@ -114,6 +117,11 @@ export function AdminDashboardClient({
   const livePricingCalc = calculateFromSettings(pricingDraft, 1);
   const livePartialCalc = calculatePartialPayment(
     livePricingCalc.totalSellingPaisa,
+    paymentDraft
+  );
+  const livePrepaidCalc = calculatePaymentMethodPricing(
+    livePricingCalc.totalSellingPaisa,
+    "prepaid",
     paymentDraft
   );
 
@@ -383,7 +391,7 @@ export function AdminDashboardClient({
               server across the landing page, pricing section, and checkout.
             </p>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 text-xs sm:grid-cols-3">
               <div>
                 <label className="mb-1.5 block font-bold text-[#073F30]">
                   Combo MRP (₹)
@@ -392,33 +400,51 @@ export function AdminDashboardClient({
                   type="number"
                   step="0.01"
                   value={pricingDraft.mrp}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextMrp = Number(e.target.value);
+                    const nextDisc = computeDiscountPercent(
+                      nextMrp,
+                      pricingDraft.sellingPrice
+                    );
                     setPricingDraft({
                       ...pricingDraft,
-                      mrp: Number(e.target.value),
-                    })
-                  }
+                      mrp: nextMrp,
+                      discountPercent: nextDisc,
+                    });
+                  }}
                   className="w-full rounded-xl border border-[#D6C9B4] px-3.5 py-2.5 tabular-nums"
                 />
               </div>
               <div>
                 <label className="mb-1.5 block font-bold text-[#073F30]">
-                  Discount Percentage (%)
+                  Offer / COD Base Price (₹)
                 </label>
                 <input
                   type="number"
-                  step="0.1"
-                  min="0"
-                  max="95"
-                  value={pricingDraft.discountPercent}
-                  onChange={(e) =>
+                  step="0.01"
+                  value={pricingDraft.sellingPrice}
+                  onChange={(e) => {
+                    const nextSelling = Number(e.target.value);
+                    const nextDisc = computeDiscountPercent(
+                      pricingDraft.mrp,
+                      nextSelling
+                    );
                     setPricingDraft({
                       ...pricingDraft,
-                      discountPercent: Number(e.target.value),
-                    })
-                  }
+                      sellingPrice: nextSelling,
+                      discountPercent: nextDisc,
+                    });
+                  }}
                   className="w-full rounded-xl border border-[#D6C9B4] px-3.5 py-2.5 tabular-nums"
                 />
+              </div>
+              <div>
+                <label className="mb-1.5 block font-bold text-[#073F30]">
+                  Auto Discount (%)
+                </label>
+                <div className="rounded-xl border border-[#E6DAC6] bg-[#FFF0DF] px-3.5 py-2.5 font-extrabold text-[#F47718] tabular-nums">
+                  {formatPercent(livePricingCalc.discountPercent)} OFF
+                </div>
               </div>
             </div>
 
@@ -552,10 +578,48 @@ export function AdminDashboardClient({
                 ))}
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 <div>
                   <label className="mb-1 block font-bold text-[#073F30]">
-                    Partial Advance Type
+                    Prepaid Extra Discount (%)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="80"
+                    step="0.5"
+                    value={paymentDraft.prepaidDiscountPercent}
+                    onChange={(e) =>
+                      setPaymentDraft({
+                        ...paymentDraft,
+                        prepaidDiscountPercent: Number(e.target.value),
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#D6C9B4] px-3 py-2.5 tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-bold text-[#073F30]">
+                    Partial Extra Discount (%)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="80"
+                    step="0.5"
+                    value={paymentDraft.partialDiscountPercent}
+                    onChange={(e) =>
+                      setPaymentDraft({
+                        ...paymentDraft,
+                        partialDiscountPercent: Number(e.target.value),
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#D6C9B4] px-3 py-2.5 tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-bold text-[#073F30]">
+                    Partial Booking Type
                   </label>
                   <select
                     value={paymentDraft.partialAdvanceType}
@@ -569,14 +633,14 @@ export function AdminDashboardClient({
                     }
                     className="w-full rounded-xl border border-[#D6C9B4] px-3 py-2.5"
                   >
-                    <option value="fixed">Fixed Amount (₹)</option>
-                    <option value="percentage">Percentage of Total (%)</option>
+                    <option value="fixed">Fixed Booking (₹)</option>
+                    <option value="percentage">Percentage (%)</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="mb-1 block font-bold text-[#073F30]">
-                    Advance Value (
+                    Booking Amount (
                     {paymentDraft.partialAdvanceType === "fixed" ? "₹" : "%"})
                   </label>
                   <input
@@ -595,7 +659,7 @@ export function AdminDashboardClient({
 
                 <div>
                   <label className="mb-1 block font-bold text-[#073F30]">
-                    Minimum Advance Amount (₹)
+                    Min Booking Amount (₹)
                   </label>
                   <input
                     type="number"
@@ -612,28 +676,33 @@ export function AdminDashboardClient({
                 </div>
               </div>
 
-              <div className="mt-4 rounded-2xl border border-[#F47718]/30 bg-[#FFF0DF] p-4 tabular-nums">
-                <p className="font-bold text-[#073F30]">
-                  Live Partial Payment Preview (1 Combo @{" "}
-                  {formatINRPaisa(livePartialCalc.totalPaisa, {
-                    forceDecimals: true,
-                  })}
-                  ):
-                </p>
-                <p className="mt-1 text-[#252A27]">
-                  Advance Online:{" "}
-                  <strong className="text-[#F47718]">
-                    {formatINRPaisa(livePartialCalc.advancePaisa, {
-                      forceDecimals: true,
-                    })}
-                  </strong>{" "}
-                  &bull; Remaining Balance:{" "}
-                  <strong className="text-[#073F30]">
-                    {formatINRPaisa(livePartialCalc.remainingPaisa, {
-                      forceDecimals: true,
-                    })}
-                  </strong>
-                </p>
+              <div className="mt-4 grid grid-cols-1 gap-3 rounded-2xl border border-[#F47718]/30 bg-[#FFF0DF] p-4 sm:grid-cols-3 tabular-nums">
+                <div>
+                  <p className="font-bold text-[#073F30]">
+                    Full Prepaid ({paymentDraft.prepaidDiscountPercent}% Extra OFF)
+                  </p>
+                  <p className="mt-0.5 text-[#145B43] font-extrabold">
+                    Pay {formatINRPaisa(livePrepaidCalc.finalOrderTotalPaisa)} Online
+                  </p>
+                </div>
+                <div>
+                  <p className="font-bold text-[#073F30]">
+                    Partial ({paymentDraft.partialDiscountPercent}% Extra OFF)
+                  </p>
+                  <p className="mt-0.5 text-[#252A27]">
+                    Total {formatINRPaisa(livePartialCalc.totalPaisa)} &bull;{" "}
+                    <strong className="text-[#F47718]">
+                      {formatINRPaisa(livePartialCalc.advancePaisa)} Booking
+                    </strong>{" "}
+                    + {formatINRPaisa(livePartialCalc.remainingPaisa)} COD
+                  </p>
+                </div>
+                <div>
+                  <p className="font-bold text-[#073F30]">Cash on Delivery (0% Extra)</p>
+                  <p className="mt-0.5 font-extrabold text-[#073F30]">
+                    Pay {formatINRPaisa(livePricingCalc.totalSellingPaisa)} on Delivery
+                  </p>
+                </div>
               </div>
 
               <div className="mt-4 space-y-3">

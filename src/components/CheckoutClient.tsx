@@ -22,11 +22,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { SUPPORTED_LANGUAGES } from "@/lib/i18n";
 import type { GatewayPublicConfig } from "@/lib/payment-gateway";
 import {
   calculateFromSettings,
-  calculatePartialPayment,
+  calculatePaymentMethodPricing,
   formatINRPaisa,
+  formatPercent,
 } from "@/lib/pricing";
 import type {
   OrderRecord,
@@ -35,10 +37,12 @@ import type {
   SiteSettingsBundle,
 } from "@/lib/types";
 import { INDIAN_STATES } from "@/lib/validation";
+import { useLanguage } from "./LanguageProvider";
 
 interface CheckoutClientProps {
   settings: SiteSettingsBundle;
   comboProduct: Product;
+  individualProducts: Product[];
   gateway: GatewayPublicConfig;
 }
 
@@ -65,8 +69,10 @@ function generateIdempotencyKey(): string {
 export function CheckoutClient({
   settings,
   comboProduct,
+  individualProducts,
   gateway,
 }: CheckoutClientProps) {
+  const { lang, setLang, t } = useLanguage();
   const defaultMethod: PaymentMethod = settings.payment.prepaidEnabled
     ? "prepaid"
     : settings.payment.codEnabled
@@ -128,17 +134,49 @@ export function CheckoutClient({
     [settings.pricing, quantity]
   );
 
-  const partialBreakdown = useMemo(
-    () => calculatePartialPayment(pricing.totalSellingPaisa, settings.payment),
+  const codPricing = useMemo(
+    () =>
+      calculatePaymentMethodPricing(
+        pricing.totalSellingPaisa,
+        "cod",
+        settings.payment
+      ),
     [pricing.totalSellingPaisa, settings.payment]
   );
 
-  const payableTodayPaisa =
-    paymentMethod === "cod"
-      ? 0
+  const prepaidPricing = useMemo(
+    () =>
+      calculatePaymentMethodPricing(
+        pricing.totalSellingPaisa,
+        "prepaid",
+        settings.payment
+      ),
+    [pricing.totalSellingPaisa, settings.payment]
+  );
+
+  const partialPricing = useMemo(
+    () =>
+      calculatePaymentMethodPricing(
+        pricing.totalSellingPaisa,
+        "partial",
+        settings.payment
+      ),
+    [pricing.totalSellingPaisa, settings.payment]
+  );
+
+  const activePaymentPricing =
+    paymentMethod === "prepaid"
+      ? prepaidPricing
       : paymentMethod === "partial"
-      ? partialBreakdown.advancePaisa
-      : pricing.totalSellingPaisa;
+      ? partialPricing
+      : codPricing;
+
+  const payableTodayPaisa = activePaymentPricing.payableOnlineNowPaisa;
+  const finalOrderTotalPaisa = activePaymentPricing.finalOrderTotalPaisa;
+  const totalSavingsIncludingPaymentPaisa = Math.max(
+    0,
+    pricing.totalMrpPaisa - finalOrderTotalPaisa
+  );
 
   function validateClientFields(): boolean {
     const errors: Record<string, string> = {};
@@ -193,7 +231,7 @@ export function CheckoutClient({
     trackEvent("checkout_initiated", {
       payment_method: paymentMethod,
       quantity,
-      total: pricing.totalSelling,
+      total: finalOrderTotalPaisa / 100,
     });
 
     try {
@@ -431,7 +469,7 @@ export function CheckoutClient({
                     {confirmedOrder.productName}
                   </p>
                   <p className="text-xs text-[#535C57]">
-                    Oil + Powder + Capsules &bull; Qty: {confirmedOrder.quantity}
+                    Vigor Botanical Oil + Prana Herbal Blend + Ojas Daily Capsules &bull; Qty: {confirmedOrder.quantity}
                   </p>
                 </div>
               </div>
@@ -538,7 +576,28 @@ export function CheckoutClient({
   // CHECKOUT PAGE FORM
   // =========================================================================
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+      {/* Quick Pan-India Language Strip on Checkout */}
+      <div className="mb-5 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#E6DAC6] bg-[#FFFFFF] px-3 py-2">
+        <span className="shrink-0 pr-1 text-[11px] font-bold text-[#535C57]">
+          भाषा / Language:
+        </span>
+        {SUPPORTED_LANGUAGES.map((item) => (
+          <button
+            key={item.code}
+            type="button"
+            onClick={() => setLang(item.code)}
+            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold transition ${
+              lang === item.code
+                ? "bg-[#073F30] text-[#FFF8ED]"
+                : "bg-[#FFF8ED] text-[#073F30] hover:bg-[#FFF0DF]"
+            }`}
+          >
+            {item.nativeName}
+          </button>
+        ))}
+      </div>
+
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link
@@ -546,17 +605,119 @@ export function CheckoutClient({
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#145B43] hover:text-[#F47718]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Stamina Boost
+            {t.checkout.backHome}
           </Link>
           <h1 className="mt-1 font-serif text-3xl font-bold text-[#073F30] sm:text-4xl">
-            Secure Checkout
+            {t.checkout.title}
           </h1>
         </div>
         <div className="inline-flex items-center gap-2 rounded-full border border-[#E6DAC6] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#073F30]">
           <Lock className="h-3.5 w-3.5 text-[#F47718]" />
-          Server-Verified Pricing &amp; Order Protection
+          {t.checkout.secureBadge}
         </div>
       </div>
+
+      {/* DETAILED COMBO BREAKDOWN BANNER (PROPER COMBO DETAILS ON CHECKOUT) */}
+      <section className="mb-7 overflow-hidden rounded-3xl border-2 border-[#073F30]/15 bg-[#FFFFFF] shadow-luxury">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#073F30] px-5 py-4 text-[#FFF8ED] sm:px-7">
+          <div>
+            <p className="text-[11px] font-extrabold tracking-[0.2em] text-[#F47718] uppercase">
+              {t.checkout.comboDetailsSubtitle}
+            </p>
+            <h2 className="mt-0.5 font-serif text-xl font-bold text-[#FFFFFF] sm:text-2xl">
+              {t.checkout.comboDetailsTitle}
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+            <span className="rounded-full bg-[#145B43] px-3 py-1 text-[#FFF8ED]">
+              {t.checkout.packDurationTag}
+            </span>
+            <span className="rounded-full bg-[#145B43] px-3 py-1 text-[#FFF8ED]">
+              {t.checkout.discreetPackingTag}
+            </span>
+            <span className="rounded-full bg-[#F47718] px-3 py-1 text-[#FFFFFF]">
+              {t.checkout.panIndiaTag}
+            </span>
+          </div>
+        </div>
+
+        <div className="p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0E6D6] pb-4">
+            <div className="flex items-center gap-3.5">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#E6DAC6] bg-[#FFF8ED]">
+                <Image
+                  src={comboProduct.imageUrl}
+                  alt={comboProduct.name}
+                  fill
+                  sizes="64px"
+                  className="object-cover"
+                />
+              </div>
+              <div>
+                <h3 className="font-serif text-base font-bold text-[#073F30] sm:text-lg">
+                  {comboProduct.name}
+                </h3>
+                <p className="text-xs text-[#535C57]">
+                  {comboProduct.shortDescription}
+                </p>
+              </div>
+            </div>
+            <div className="text-left sm:text-right tabular-nums">
+              <div className="flex items-baseline gap-2 sm:justify-end">
+                <span className="font-serif text-2xl font-extrabold text-[#073F30]">
+                  {formatINRPaisa(pricing.unitSellingPaisa)}
+                </span>
+                <span className="text-sm font-semibold text-[#535C57] line-through">
+                  {formatINRPaisa(pricing.unitMrpPaisa)}
+                </span>
+                <span className="rounded-md bg-[#FFF0DF] px-2 py-0.5 text-xs font-extrabold text-[#F47718]">
+                  {formatPercent(pricing.discountPercent)} OFF
+                </span>
+              </div>
+              <p className="text-[11px] font-semibold text-[#145B43]">
+                Pay {formatINRPaisa(prepaidPricing.finalOrderTotalPaisa)} Full Prepaid or Book at{" "}
+                {formatINRPaisa(partialPricing.payableOnlineNowPaisa)} + COD
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-4 text-xs font-extrabold tracking-wider text-[#073F30] uppercase">
+            {t.checkout.whatsInside} ({individualProducts.length || 3} Sealed Units):
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {individualProducts.map((item, idx) => (
+              <div
+                key={item.id}
+                className="flex items-start gap-3 rounded-2xl border border-[#E6DAC6] bg-[#FFF8ED]/70 p-3.5"
+              >
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#E6DAC6] bg-[#FFFFFF]">
+                  <Image
+                    src={item.imageUrl}
+                    alt={item.name}
+                    fill
+                    sizes="56px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="inline-block rounded bg-[#073F30] px-1.5 py-0.5 text-[9px] font-bold text-[#FFF8ED] uppercase">
+                    Unit 0{idx + 1}
+                  </span>
+                  <p className="mt-1 font-serif text-sm font-bold text-[#073F30]">
+                    {item.name}
+                  </p>
+                  <p className="text-[11px] font-semibold text-[#F47718]">
+                    {item.subtitle}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#535C57]">
+                    {item.shortDescription || item.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <form
         onSubmit={handlePlaceOrder}
@@ -573,10 +734,10 @@ export function CheckoutClient({
               </span>
               <div>
                 <h2 className="font-serif text-xl font-bold text-[#073F30]">
-                  Customer &amp; Delivery Details
+                  {t.checkout.step1Title}
                 </h2>
                 <p className="text-xs text-[#535C57]">
-                  Enter accurate Indian address details for smooth delivery.
+                  {t.checkout.step1Subtitle}
                 </p>
               </div>
             </div>
@@ -587,7 +748,7 @@ export function CheckoutClient({
                   htmlFor="customerName"
                   className="mb-1.5 block text-xs font-bold text-[#073F30]"
                 >
-                  Full Name *
+                  {t.checkout.fullName}
                 </label>
                 <input
                   id="customerName"
@@ -600,7 +761,7 @@ export function CheckoutClient({
                     setCustomerName(e.target.value);
                     setFieldErrors((p) => ({ ...p, customerName: "" }));
                   }}
-                  placeholder="Enter your full name"
+                  placeholder={t.checkout.fullNamePh}
                   className={`w-full rounded-xl border bg-[#FFF8ED]/40 px-4 py-3 text-sm text-[#252A27] ${
                     fieldErrors.customerName
                       ? "border-[#991B1B]"
@@ -619,7 +780,7 @@ export function CheckoutClient({
                   htmlFor="customerMobile"
                   className="mb-1.5 block text-xs font-bold text-[#073F30]"
                 >
-                  Mobile Number (India) *
+                  {t.checkout.mobile}
                 </label>
                 <div className="flex">
                   <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#D6C9B4] bg-[#FFF8ED] px-3 text-sm font-bold text-[#073F30]">
@@ -691,7 +852,7 @@ export function CheckoutClient({
                   htmlFor="addressHouse"
                   className="mb-1.5 block text-xs font-bold text-[#073F30]"
                 >
-                  House / Flat / Building Number *
+                  {t.checkout.house}
                 </label>
                 <input
                   id="addressHouse"
@@ -723,7 +884,7 @@ export function CheckoutClient({
                   htmlFor="addressStreet"
                   className="mb-1.5 block text-xs font-bold text-[#073F30]"
                 >
-                  Street / Area / Locality *
+                  {t.checkout.street}
                 </label>
                 <input
                   id="addressStreet"
@@ -774,7 +935,7 @@ export function CheckoutClient({
                   htmlFor="addressCity"
                   className="mb-1.5 block text-xs font-bold text-[#073F30]"
                 >
-                  City / Town *
+                  {t.checkout.city}
                 </label>
                 <input
                   id="addressCity"
@@ -806,7 +967,7 @@ export function CheckoutClient({
                   htmlFor="addressState"
                   className="mb-1.5 block text-xs font-bold text-[#073F30]"
                 >
-                  State / Union Territory *
+                  {t.checkout.state}
                 </label>
                 <select
                   id="addressState"
@@ -842,7 +1003,7 @@ export function CheckoutClient({
                   htmlFor="addressPincode"
                   className="mb-1.5 block text-xs font-bold text-[#073F30]"
                 >
-                  PIN Code (6 Digits) *
+                  {t.checkout.pincode}
                 </label>
                 <input
                   id="addressPincode"
@@ -882,10 +1043,10 @@ export function CheckoutClient({
               </span>
               <div>
                 <h2 className="font-serif text-xl font-bold text-[#073F30]">
-                  Select Payment Method
+                  {t.checkout.step2Title}
                 </h2>
                 <p className="text-xs text-[#535C57]">
-                  Choose how you prefer to complete your order.
+                  {t.checkout.step2Subtitle}
                 </p>
               </div>
             </div>
@@ -903,7 +1064,147 @@ export function CheckoutClient({
             )}
 
             <div className="mt-5 space-y-3.5">
-              {/* OPTION 1: CASH ON DELIVERY */}
+              {/* OPTION 1: PREPAID ONLINE PAYMENT (EXTRA 18% OFF) */}
+              {settings.payment.prepaidEnabled && (
+                <label
+                  className={`block cursor-pointer rounded-2xl border-2 p-5 transition ${
+                    paymentMethod === "prepaid"
+                      ? "border-[#073F30] bg-[#E8F3EE]/55 shadow-sm"
+                      : "border-[#E6DAC6] bg-[#FFFFFF] hover:border-[#073F30]/35"
+                  }`}
+                >
+                  <div className="flex items-start gap-3.5">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="prepaid"
+                      checked={paymentMethod === "prepaid"}
+                      onChange={() => updatePaymentMethod("prepaid")}
+                      className="mt-1 h-4 w-4 accent-[#F47718]"
+                    />
+                    <div className="flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex flex-wrap items-center gap-2 font-serif text-base font-bold text-[#073F30]">
+                          <CreditCard className="h-4 w-4 text-[#F47718]" />
+                          Prepaid Online Payment
+                          {prepaidPricing.extraDiscountPercent > 0 && (
+                            <span className="rounded-full bg-[#F47718] px-2.5 py-0.5 font-sans text-[10px] font-extrabold text-[#FFFFFF] uppercase">
+                              Extra {formatPercent(prepaidPricing.extraDiscountPercent)} OFF
+                            </span>
+                          )}
+                        </span>
+                        <span className="inline-flex items-baseline gap-2 rounded-full bg-[#073F30] px-3.5 py-1 text-xs font-extrabold text-[#FFF8ED] tabular-nums">
+                          {prepaidPricing.extraDiscountPaisa > 0 && (
+                            <span className="text-[11px] font-normal text-[#FFF8ED]/70 line-through">
+                              {formatINRPaisa(pricing.totalSellingPaisa)}
+                            </span>
+                          )}
+                          <span>
+                            Pay {formatINRPaisa(prepaidPricing.finalOrderTotalPaisa)}
+                          </span>
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#535C57]">
+                        Save an extra{" "}
+                        <strong className="text-[#145B43]">
+                          {formatINRPaisa(prepaidPricing.extraDiscountPaisa)} (
+                          {formatPercent(prepaidPricing.extraDiscountPercent)} OFF)
+                        </strong>{" "}
+                        when you pay full online via UPI, Cards, or Net Banking.
+                        Order status updates to{" "}
+                        <strong className="text-[#073F30]">Paid</strong> after
+                        server-side signature verification.
+                      </p>
+                    </div>
+                  </div>
+                </label>
+              )}
+
+              {/* OPTION 2: PARTIAL PAYMENT (₹100 BOOKING + EXTRA 10% OFF + REMAINING COD) */}
+              {settings.payment.partialEnabled && (
+                <label
+                  className={`block cursor-pointer rounded-2xl border-2 p-5 transition ${
+                    paymentMethod === "partial"
+                      ? "border-[#F47718] bg-[#FFF8ED] shadow-sm"
+                      : "border-[#E6DAC6] bg-[#FFFFFF] hover:border-[#F47718]/50"
+                  }`}
+                >
+                  <div className="flex items-start gap-3.5">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="partial"
+                      checked={paymentMethod === "partial"}
+                      onChange={() => updatePaymentMethod("partial")}
+                      className="mt-1 h-4 w-4 accent-[#F47718]"
+                    />
+                    <div className="flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex flex-wrap items-center gap-2 font-serif text-base font-bold text-[#073F30]">
+                          <Wallet className="h-4 w-4 text-[#F47718]" />
+                          Partial Payment (Booking Online + Remaining COD)
+                          {partialPricing.extraDiscountPercent > 0 && (
+                            <span className="rounded-full bg-[#073F30] px-2.5 py-0.5 font-sans text-[10px] font-extrabold text-[#FFF8ED] uppercase">
+                              Extra {formatPercent(partialPricing.extraDiscountPercent)} OFF
+                            </span>
+                          )}
+                        </span>
+                        <span className="rounded-full bg-[#F47718] px-3 py-1 text-xs font-extrabold text-[#FFFFFF] tabular-nums">
+                          Pay {formatINRPaisa(partialPricing.payableOnlineNowPaisa)} Booking Now
+                        </span>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-[#E6DAC6] bg-[#FFFFFF] p-3 text-center text-xs tabular-nums">
+                        <div>
+                          <span className="block text-[10px] font-semibold text-[#535C57] uppercase">
+                            Discounted Total
+                          </span>
+                          <span className="font-bold text-[#073F30]">
+                            {formatINRPaisa(partialPricing.finalOrderTotalPaisa)}
+                          </span>
+                        </div>
+                        <div className="border-x border-[#E6DAC6]">
+                          <span className="block text-[10px] font-semibold text-[#535C57] uppercase">
+                            Online Booking
+                          </span>
+                          <span className="font-extrabold text-[#F47718]">
+                            {formatINRPaisa(partialPricing.payableOnlineNowPaisa)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] font-semibold text-[#535C57] uppercase">
+                            Remaining COD
+                          </span>
+                          <span className="font-bold text-[#073F30]">
+                            {formatINRPaisa(partialPricing.remainingBalancePaisa)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <p className="mt-2.5 text-xs leading-relaxed text-[#535C57]">
+                        Save an extra{" "}
+                        <strong className="text-[#145B43]">
+                          {formatINRPaisa(partialPricing.extraDiscountPaisa)} (
+                          {formatPercent(partialPricing.extraDiscountPercent)} OFF)
+                        </strong>
+                        . Pay{" "}
+                        <strong className="text-[#F47718]">
+                          {formatINRPaisa(partialPricing.payableOnlineNowPaisa)}
+                        </strong>{" "}
+                        online booking amount today (status:{" "}
+                        <strong className="text-[#073F30]">Partially Paid</strong>)
+                        and pay the remaining{" "}
+                        <strong className="text-[#073F30]">
+                          {formatINRPaisa(partialPricing.remainingBalancePaisa)}
+                        </strong>{" "}
+                        via Cash on Delivery.
+                      </p>
+                    </div>
+                  </div>
+                </label>
+              )}
+
+              {/* OPTION 3: CASH ON DELIVERY (FULL ₹1,850, NO ADDITIONAL DISCOUNT) */}
               {settings.payment.codEnabled && (
                 <label
                   className={`block cursor-pointer rounded-2xl border-2 p-5 transition ${
@@ -927,12 +1228,8 @@ export function CheckoutClient({
                           <Truck className="h-4 w-4 text-[#F47718]" />
                           Cash on Delivery (COD)
                         </span>
-                        <span className="rounded-full bg-[#FFF0DF] px-3 py-0.5 text-xs font-extrabold text-[#073F30] tabular-nums">
-                          Pay{" "}
-                          {formatINRPaisa(pricing.totalSellingPaisa, {
-                            forceDecimals: true,
-                          })}{" "}
-                          at Delivery
+                        <span className="rounded-full bg-[#FFF0DF] px-3 py-1 text-xs font-extrabold text-[#073F30] tabular-nums">
+                          Pay {formatINRPaisa(codPricing.finalOrderTotalPaisa)} at Delivery
                         </span>
                       </div>
                       <p className="mt-1.5 text-xs leading-relaxed text-[#535C57]">
@@ -947,130 +1244,6 @@ export function CheckoutClient({
                   </div>
                 </label>
               )}
-
-              {/* OPTION 2: PREPAID ONLINE PAYMENT */}
-              {settings.payment.prepaidEnabled && (
-                <label
-                  className={`block cursor-pointer rounded-2xl border-2 p-5 transition ${
-                    paymentMethod === "prepaid"
-                      ? "border-[#073F30] bg-[#FFF8ED] shadow-sm"
-                      : "border-[#E6DAC6] bg-[#FFFFFF] hover:border-[#073F30]/35"
-                  }`}
-                >
-                  <div className="flex items-start gap-3.5">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="prepaid"
-                      checked={paymentMethod === "prepaid"}
-                      onChange={() => updatePaymentMethod("prepaid")}
-                      className="mt-1 h-4 w-4 accent-[#F47718]"
-                    />
-                    <div className="flex-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-2 font-serif text-base font-bold text-[#073F30]">
-                          <CreditCard className="h-4 w-4 text-[#F47718]" />
-                          Prepaid Online Payment
-                        </span>
-                        <span className="rounded-full bg-[#073F30] px-3 py-0.5 text-xs font-extrabold text-[#FFF8ED] tabular-nums">
-                          Pay Full{" "}
-                          {formatINRPaisa(pricing.totalSellingPaisa, {
-                            forceDecimals: true,
-                          })}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#535C57]">
-                        Pay the complete order amount securely online via UPI,
-                        Cards, or Net Banking. Order payment status updates to{" "}
-                        <strong className="text-[#073F30]">Paid</strong> only
-                        after cryptographic server-side verification.
-                      </p>
-                    </div>
-                  </div>
-                </label>
-              )}
-
-              {/* OPTION 3: PARTIAL PAYMENT */}
-              {settings.payment.partialEnabled && (
-                <label
-                  className={`block cursor-pointer rounded-2xl border-2 p-5 transition ${
-                    paymentMethod === "partial"
-                      ? "border-[#F47718] bg-[#FFF8ED] shadow-sm"
-                      : "border-[#E6DAC6] bg-[#FFFFFF] hover:border-[#F47718]/50"
-                  }`}
-                >
-                  <div className="flex items-start gap-3.5">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="partial"
-                      checked={paymentMethod === "partial"}
-                      onChange={() => updatePaymentMethod("partial")}
-                      className="mt-1 h-4 w-4 accent-[#F47718]"
-                    />
-                    <div className="flex-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-2 font-serif text-base font-bold text-[#073F30]">
-                          <Wallet className="h-4 w-4 text-[#F47718]" />
-                          Partial Payment (Pay Advance Online)
-                        </span>
-                        <span className="rounded-full bg-[#F47718] px-3 py-0.5 text-xs font-extrabold text-[#FFFFFF] tabular-nums">
-                          Pay{" "}
-                          {formatINRPaisa(partialBreakdown.advancePaisa, {
-                            forceDecimals: true,
-                          })}{" "}
-                          Now
-                        </span>
-                      </div>
-
-                      <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-[#E6DAC6] bg-[#FFFFFF] p-3 text-center text-xs tabular-nums">
-                        <div>
-                          <span className="block text-[10px] font-semibold text-[#535C57] uppercase">
-                            Total Order
-                          </span>
-                          <span className="font-bold text-[#073F30]">
-                            {formatINRPaisa(partialBreakdown.totalPaisa, {
-                              forceDecimals: true,
-                            })}
-                          </span>
-                        </div>
-                        <div className="border-x border-[#E6DAC6]">
-                          <span className="block text-[10px] font-semibold text-[#535C57] uppercase">
-                            Advance Today
-                          </span>
-                          <span className="font-extrabold text-[#F47718]">
-                            {formatINRPaisa(partialBreakdown.advancePaisa, {
-                              forceDecimals: true,
-                            })}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="block text-[10px] font-semibold text-[#535C57] uppercase">
-                            Remaining
-                          </span>
-                          <span className="font-bold text-[#073F30]">
-                            {formatINRPaisa(partialBreakdown.remainingPaisa, {
-                              forceDecimals: true,
-                            })}
-                          </span>
-                        </div>
-                      </div>
-
-                      <p className="mt-2.5 text-xs leading-relaxed text-[#535C57]">
-                        <strong className="text-[#073F30]">
-                          Status after advance:{" "}
-                        </strong>
-                        Partially Paid (never marked fully paid until full
-                        balance settles).{" "}
-                        <strong className="text-[#073F30]">
-                          Collection Method:{" "}
-                        </strong>
-                        {partialBreakdown.collectionMethod}
-                      </p>
-                    </div>
-                  </div>
-                </label>
-              )}
             </div>
           </section>
         </div>
@@ -1079,7 +1252,7 @@ export function CheckoutClient({
         <aside className="lg:sticky lg:top-28 lg:col-span-5">
           <div className="rounded-3xl border-2 border-[#073F30]/15 bg-[#FFFFFF] p-6 shadow-luxury sm:p-7">
             <h2 className="font-serif text-xl font-bold text-[#073F30]">
-              Order Summary
+              {t.checkout.orderSummary}
             </h2>
 
             {/* Product Row */}
@@ -1098,7 +1271,7 @@ export function CheckoutClient({
                   Stamina Boost Monthly Combo
                 </p>
                 <p className="mt-0.5 text-xs font-medium text-[#535C57]">
-                  Oil + Powder + Capsules (1 Month Pack)
+                  Vigor Botanical Oil + Prana Herbal Blend + Ojas Daily Capsules
                 </p>
 
                 {/* Quantity Selector */}
@@ -1144,29 +1317,36 @@ export function CheckoutClient({
               <div className="flex items-center justify-between">
                 <dt className="inline-flex items-center gap-1.5 text-[#535C57]">
                   <BadgePercent className="h-4 w-4 text-[#F47718]" />
-                  Discount ({pricing.discountPercent}% OFF)
+                  Combo Discount ({formatPercent(pricing.discountPercent)} OFF)
                 </dt>
                 <dd className="font-bold text-[#145B43]">
-                  &minus;
-                  {formatINRPaisa(pricing.totalSavingsPaisa, {
-                    forceDecimals: true,
-                  })}
+                  &minus;{formatINRPaisa(pricing.totalSavingsPaisa)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#535C57]">Selling Price</dt>
+                <dt className="text-[#535C57]">Base Offer Price</dt>
                 <dd className="font-bold text-[#073F30]">
-                  {formatINRPaisa(pricing.totalSellingPaisa, {
-                    forceDecimals: true,
-                  })}
+                  {formatINRPaisa(pricing.totalSellingPaisa)}
                 </dd>
               </div>
+
+              {activePaymentPricing.extraDiscountPaisa > 0 && (
+                <div className="flex items-center justify-between rounded-xl bg-[#FFF0DF] px-3 py-2 text-xs font-bold text-[#073F30]">
+                  <dt>
+                    {paymentMethod === "prepaid"
+                      ? `Extra ${formatPercent(activePaymentPricing.extraDiscountPercent)} OFF (Full Prepaid)`
+                      : `Extra ${formatPercent(activePaymentPricing.extraDiscountPercent)} OFF (Partial Booking)`}
+                  </dt>
+                  <dd className="text-[#F47718]">
+                    &minus;{formatINRPaisa(activePaymentPricing.extraDiscountPaisa)}
+                  </dd>
+                </div>
+              )}
+
               <div className="flex items-center justify-between rounded-xl bg-[#E8F3EE] px-3.5 py-2 text-xs font-bold text-[#073F30]">
                 <dt>Total Savings</dt>
                 <dd className="text-[#145B43]">
-                  {formatINRPaisa(pricing.totalSavingsPaisa, {
-                    forceDecimals: true,
-                  })}
+                  {formatINRPaisa(totalSavingsIncludingPaymentPaisa)}
                 </dd>
               </div>
 
@@ -1176,41 +1356,40 @@ export function CheckoutClient({
                     Final Order Amount
                   </dt>
                   <dd className="font-serif text-2xl font-bold text-[#073F30]">
-                    {formatINRPaisa(pricing.totalSellingPaisa, {
-                      forceDecimals: true,
-                    })}
+                    {formatINRPaisa(finalOrderTotalPaisa)}
                   </dd>
                 </div>
 
                 {paymentMethod === "partial" && (
                   <div className="mt-3 space-y-1.5 rounded-xl border border-[#F47718]/35 bg-[#FFF0DF] p-3 text-xs">
                     <div className="flex justify-between font-extrabold text-[#073F30]">
-                      <span>Pay Now (Online Advance)</span>
+                      <span>Pay Now (Online Booking)</span>
                       <span className="text-[#F47718]">
-                        {formatINRPaisa(partialBreakdown.advancePaisa, {
-                          forceDecimals: true,
-                        })}
+                        {formatINRPaisa(partialPricing.payableOnlineNowPaisa)}
                       </span>
                     </div>
                     <div className="flex justify-between text-[#535C57]">
-                      <span>Remaining Balance</span>
+                      <span>Remaining Balance (Cash on Delivery)</span>
                       <span className="font-bold text-[#073F30]">
-                        {formatINRPaisa(partialBreakdown.remainingPaisa, {
-                          forceDecimals: true,
-                        })}
+                        {formatINRPaisa(partialPricing.remainingBalancePaisa)}
                       </span>
                     </div>
                   </div>
                 )}
 
+                {paymentMethod === "prepaid" && (
+                  <div className="mt-3 flex justify-between rounded-xl bg-[#E8F3EE] p-3 text-xs font-bold text-[#073F30]">
+                    <span>Payable Online Today (18% Extra OFF Applied)</span>
+                    <span className="text-[#145B43]">
+                      {formatINRPaisa(prepaidPricing.finalOrderTotalPaisa)}
+                    </span>
+                  </div>
+                )}
+
                 {paymentMethod === "cod" && (
                   <div className="mt-3 flex justify-between rounded-xl bg-[#FFF8ED] p-3 text-xs font-bold text-[#073F30]">
-                    <span>Payable at Delivery (COD)</span>
-                    <span>
-                      {formatINRPaisa(pricing.totalSellingPaisa, {
-                        forceDecimals: true,
-                      })}
-                    </span>
+                    <span>Payable at Delivery (Standard COD)</span>
+                    <span>{formatINRPaisa(codPricing.finalOrderTotalPaisa)}</span>
                   </div>
                 )}
               </div>
@@ -1233,16 +1412,13 @@ export function CheckoutClient({
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#F47718] px-6 py-4 text-sm font-extrabold tracking-wider text-[#FFFFFF] uppercase shadow-orange-glow transition hover:bg-[#DC640C] disabled:opacity-60"
             >
               {submitting ? (
-                "Processing Securely..."
+                t.checkout.processing
               ) : (
                 <>
-                  PLACE MY ORDER
+                  {t.checkout.placeMyOrder}
                   {payableTodayPaisa > 0 && (
                     <span className="tabular-nums">
-                      &bull;{" "}
-                      {formatINRPaisa(payableTodayPaisa, {
-                        forceDecimals: true,
-                      })}
+                      &bull; {formatINRPaisa(payableTodayPaisa)}
                     </span>
                   )}
                   <ArrowRight className="h-4 w-4" />

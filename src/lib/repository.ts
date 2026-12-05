@@ -3,8 +3,9 @@ import { getDb } from "./db";
 import { DEFAULT_SITE_SETTINGS } from "./defaults";
 import {
   calculateFromSettings,
-  calculatePartialPayment,
+  calculatePaymentMethodPricing,
   calculatePricing,
+  computeDiscountPercent,
   rupeesToPaisa,
 } from "./pricing";
 import type {
@@ -177,16 +178,19 @@ export function updateSiteSettingKey<K extends keyof SiteSettingsBundle>(
   value: SiteSettingsBundle[K]
 ): void {
   const db = getDb();
-  db.prepare(
-    `INSERT INTO site_settings (key, value_json, updated_at)
-     VALUES (?, ?, datetime('now'))
-     ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = datetime('now')`
-  ).run(key, JSON.stringify(value));
+  let finalValue = value;
 
-  // Keep featured combo product synchronized with active pricing settings
+  // Keep discountPercent auto-computed & featured combo synchronized with active pricing settings
   if (key === "pricing") {
     const pricing = value as PricingSettings;
     const calc = calculateFromSettings(pricing, 1);
+    const normalizedPricing: PricingSettings = {
+      ...pricing,
+      sellingPrice: calc.unitSelling,
+      discountPercent: calc.discountPercent,
+    };
+    finalValue = normalizedPricing as SiteSettingsBundle[K];
+
     db.prepare(
       `UPDATE products
        SET mrp_paisa = ?, discount_percent = ?, selling_price_paisa = ?, updated_at = datetime('now')
@@ -198,6 +202,12 @@ export function updateSiteSettingKey<K extends keyof SiteSettingsBundle>(
       pricing.comboProductSlug
     );
   }
+
+  db.prepare(
+    `INSERT INTO site_settings (key, value_json, updated_at)
+     VALUES (?, ?, datetime('now'))
+     ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = datetime('now')`
+  ).run(key, JSON.stringify(finalValue));
 }
 
 export function listProducts(options?: { includeHidden?: boolean }): Product[] {
@@ -360,7 +370,8 @@ export function updateProduct(
     updateSiteSettingKey("pricing", {
       ...settings.pricing,
       mrp: input.mrp,
-      discountPercent: input.discountPercent,
+      sellingPrice: calc.unitSelling,
+      discountPercent: calc.discountPercent,
       comboProductSlug: input.slug,
     });
   }
@@ -584,38 +595,39 @@ export function createOrderServerValidated(input: CreateOrderInput): {
     throw new Error("Requested quantity is currently out of stock.");
   }
 
-  // Server-authoritative pricing calculation (NEVER trusts frontend amounts!)
+  // Server-authoritative base pricing + payment-method additional discount calculation
+  // (COD: ₹1,850 × qty | Partial: extra 10% OFF + ₹100 booking + remaining COD | Prepaid: extra 18% OFF online)
   const calc = product.isFeaturedCombo
     ? calculateFromSettings(settings.pricing, input.quantity)
     : calculatePricing(
         product.mrpPaisa / 100,
         product.discountPercent,
         input.quantity,
-        true
+        true,
+        product.sellingPricePaisa / 100
       );
 
-  let advanceRequiredPaisa = 0;
-  let remainingBalancePaisa = calc.totalSellingPaisa;
-  let remainingCollectionMethod = "";
+  const methodPricing = calculatePaymentMethodPricing(
+    calc.totalSellingPaisa,
+    input.paymentMethod,
+    settings.payment
+  );
 
-  if (input.paymentMethod === "cod") {
-    advanceRequiredPaisa = 0;
-    remainingBalancePaisa = calc.totalSellingPaisa;
-    remainingCollectionMethod =
-      settings.payment.codNote || "Payable upon delivery";
-  } else if (input.paymentMethod === "prepaid") {
-    advanceRequiredPaisa = calc.totalSellingPaisa;
-    remainingBalancePaisa = calc.totalSellingPaisa; // Remains full balance until server-side gateway verification succeeds!
-    remainingCollectionMethod = "Full Prepaid Online Payment";
-  } else if (input.paymentMethod === "partial") {
-    const partial = calculatePartialPayment(
-      calc.totalSellingPaisa,
-      settings.payment
-    );
-    advanceRequiredPaisa = partial.advancePaisa;
-    remainingBalancePaisa = calc.totalSellingPaisa; // Updated to (total - paid) only after verified advance payment!
-    remainingCollectionMethod = partial.collectionMethod;
-  }
+  const finalOrderTotalPaisa = methodPricing.finalOrderTotalPaisa;
+  const finalUnitSellingPaisa = Math.round(finalOrderTotalPaisa / calc.quantity);
+  const finalTotalSavingsPaisa = Math.max(
+    0,
+    calc.totalMrpPaisa - finalOrderTotalPaisa
+  );
+  const effectiveTotalDiscountPercent = computeDiscountPercent(
+    calc.totalMrpPaisa / 100,
+    finalOrderTotalPaisa / 100
+  );
+
+  const advanceRequiredPaisa = methodPricing.payableOnlineNowPaisa;
+  // Remaining balance starts at full order total until server-verified online payment clears
+  const remainingBalancePaisa = finalOrderTotalPaisa;
+  const remainingCollectionMethod = methodPricing.collectionMethod;
 
   const orderNumber = generateOrderNumber();
 
@@ -643,11 +655,11 @@ export function createOrderServerValidated(input: CreateOrderInput): {
         product.imageUrl,
         calc.quantity,
         calc.unitMrpPaisa,
-        calc.discountPercent,
-        calc.unitSellingPaisa,
+        effectiveTotalDiscountPercent,
+        finalUnitSellingPaisa,
         calc.totalMrpPaisa,
-        calc.totalSellingPaisa,
-        calc.totalSavingsPaisa,
+        finalOrderTotalPaisa,
+        finalTotalSavingsPaisa,
         input.paymentMethod,
         advanceRequiredPaisa,
         0,

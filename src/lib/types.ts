@@ -25,8 +25,9 @@ export interface Product {
 }
 
 export interface PricingSettings {
-  mrp: number; // e.g., 3179
-  discountPercent: number; // e.g., 70
+  mrp: number; // e.g., 4650
+  sellingPrice: number; // e.g., 1850
+  discountPercent: number; // auto-calculated from mrp & sellingPrice, e.g., 60.22
   offerBanner: string;
   promoStrip: string;
   promotionalText: string;
@@ -40,9 +41,11 @@ export interface PaymentSettings {
   codEnabled: boolean;
   prepaidEnabled: boolean;
   partialEnabled: boolean;
+  prepaidDiscountPercent: number; // e.g., 18% additional off on full online payment
+  partialDiscountPercent: number; // e.g., 10% additional off on partial payment
   partialAdvanceType: PartialAdvanceType;
-  partialAdvanceValue: number; // rupees if fixed, percent if percentage
-  partialMinAdvance: number; // rupees minimum advance
+  partialAdvanceValue: number; // ₹100 booking amount if fixed, or % if percentage
+  partialMinAdvance: number; // minimum booking amount in rupees
   remainingCollectionMethod: string;
   codNote: string;
 }
