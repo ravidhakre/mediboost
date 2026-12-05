@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { AnalyticsProvider } from "@/components/AnalyticsProvider";
 import { getSiteSettings } from "@/lib/repository";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = getSiteUrl();
 
 export const viewport: Viewport = {
   themeColor: "#073F30",

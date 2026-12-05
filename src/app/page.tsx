@@ -8,6 +8,7 @@ import {
   listProducts,
   listPublishedReviews,
 } from "@/lib/repository";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export default function HomePage() {
   const faqs = listFaqs(false);
   const reviews = listPublishedReviews();
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = getSiteUrl();
 
   // Genuine Product JSON-LD structured data (never fabricates ratings or certifications)
   const productJsonLd = {

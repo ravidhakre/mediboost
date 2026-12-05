@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { NextResponse } from "next/server";
 
@@ -18,7 +19,11 @@ export async function GET(
     return NextResponse.json({ error: "Invalid filename." }, { status: 400 });
   }
 
-  const filePath = path.join(process.cwd(), "public", "uploads", filename);
+  const baseDir =
+    process.env.VERCEL === "1"
+      ? path.join(os.tmpdir(), "stamina-boost-uploads")
+      : path.join(process.cwd(), "public", "uploads");
+  const filePath = path.join(baseDir, filename);
   if (!fs.existsSync(filePath)) {
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   }

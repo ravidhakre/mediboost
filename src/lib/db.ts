@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -32,15 +33,30 @@ declare global {
 }
 
 function resolveDbPath(): string {
-  const configured = process.env.DATABASE_PATH || "./data/stamina-boost.db";
-  return path.isAbsolute(configured)
-    ? configured
-    : path.join(process.cwd(), configured);
+  const configured = process.env.DATABASE_PATH?.trim();
+  if (configured) {
+    return path.isAbsolute(configured)
+      ? configured
+      : path.join(process.cwd(), configured);
+  }
+
+  // On serverless hosts like Vercel, process.cwd() (/var/task) is read-only.
+  // Use the writable OS temp directory (/tmp/stamina-boost/stamina-boost.db).
+  if (process.env.VERCEL === "1" || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return path.join(os.tmpdir(), "stamina-boost", "stamina-boost.db");
+  }
+
+  return path.join(process.cwd(), "data", "stamina-boost.db");
 }
 
 function initializeSchema(db: DatabaseSync): void {
+  try {
+    db.exec(`PRAGMA journal_mode = WAL;`);
+  } catch {
+    // Fallback cleanly if filesystem/memory DB does not support WAL
+  }
+
   db.exec(`
-    PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
     PRAGMA busy_timeout = 5000;
 
@@ -333,13 +349,33 @@ export function getDb(): DatabaseSync {
     return globalThis.__staminaBoostDb;
   }
 
-  const dbPath = resolveDbPath();
-  const dir = path.dirname(dbPath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  let db: DatabaseSync;
+  const preferredPath = resolveDbPath();
+
+  try {
+    const dir = path.dirname(preferredPath);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    db = new DatabaseSync(preferredPath);
+  } catch {
+    // Fallback to OS temp directory, then in-memory SQLite if filesystem is strictly read-only
+    try {
+      const tmpPath = path.join(
+        os.tmpdir(),
+        "stamina-boost",
+        "stamina-boost.db"
+      );
+      const tmpDir = path.dirname(tmpPath);
+      if (!fs.existsSync(tmpDir)) {
+        fs.mkdirSync(tmpDir, { recursive: true });
+      }
+      db = new DatabaseSync(tmpPath);
+    } catch {
+      db = new DatabaseSync(":memory:");
+    }
   }
 
-  const db = new DatabaseSync(dbPath);
   initializeSchema(db);
   seedInitialData(db);
 
