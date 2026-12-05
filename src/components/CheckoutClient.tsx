@@ -403,7 +403,10 @@ export function CheckoutClient({
               <span className="text-xs font-semibold tracking-wider text-[#FFF0DF] uppercase">
                 Order ID
               </span>
-              <span className="font-mono text-lg font-extrabold tracking-wider text-[#FFFFFF]">
+              <span
+                data-no-translate="true"
+                className="font-mono text-lg font-extrabold tracking-wider text-[#FFFFFF]"
+              >
                 {confirmedOrder.orderNumber}
               </span>
             </div>
@@ -578,7 +581,10 @@ export function CheckoutClient({
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       {/* Quick Pan-India Language Strip on Checkout */}
-      <div className="mb-5 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#E6DAC6] bg-[#FFFFFF] px-3 py-2">
+      <div
+        data-no-translate="true"
+        className="mb-5 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#E6DAC6] bg-[#FFFFFF] px-3 py-2"
+      >
         <span className="shrink-0 pr-1 text-[11px] font-bold text-[#535C57]">
           भाषा / Language:
         </span>
@@ -664,7 +670,7 @@ export function CheckoutClient({
             </div>
             <div className="text-left sm:text-right tabular-nums">
               <div className="flex items-baseline gap-2 sm:justify-end">
-                <span className="font-serif text-2xl font-extrabold text-[#073F30]">
+                <span className="font-sans text-2xl font-extrabold tracking-tight text-[#073F30]">
                   {formatINRPaisa(pricing.unitSellingPaisa)}
                 </span>
                 <span className="text-sm font-semibold text-[#535C57] line-through">
@@ -1355,7 +1361,7 @@ export function CheckoutClient({
                   <dt className="font-serif text-base font-bold text-[#073F30]">
                     Final Order Amount
                   </dt>
-                  <dd className="font-serif text-2xl font-bold text-[#073F30]">
+                  <dd className="font-sans text-2xl font-extrabold tracking-tight text-[#073F30]">
                     {formatINRPaisa(finalOrderTotalPaisa)}
                   </dd>
                 </div>

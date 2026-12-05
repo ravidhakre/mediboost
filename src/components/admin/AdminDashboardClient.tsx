@@ -277,7 +277,7 @@ export function AdminDashboardClient({
                   <p className="text-[11px] font-bold tracking-wider text-[#535C57] uppercase">
                     {card.label}
                   </p>
-                  <p className="mt-2 font-serif text-2xl font-bold text-[#073F30]">
+                  <p className="mt-2 font-sans text-2xl font-extrabold tracking-tight text-[#073F30]">
                     {card.value}
                   </p>
                 </div>
@@ -462,7 +462,7 @@ export function AdminDashboardClient({
                 <p className="text-[10px] font-bold text-[#535C57] uppercase">
                   Selling Price
                 </p>
-                <p className="mt-1 font-serif text-xl font-bold text-[#073F30]">
+                <p className="mt-1 font-sans text-xl font-extrabold tracking-tight text-[#073F30]">
                   {formatINRPaisa(livePricingCalc.unitSellingPaisa, {
                     forceDecimals: true,
                   })}

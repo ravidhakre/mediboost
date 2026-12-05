@@ -244,6 +244,15 @@ function initializeSchema(db: DatabaseSync): void {
       ip_address TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS translations_cache (
+      lang TEXT NOT NULL,
+      source_hash TEXT NOT NULL,
+      source_text TEXT NOT NULL,
+      translated_text TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (lang, source_hash)
+    );
   `);
 }
 

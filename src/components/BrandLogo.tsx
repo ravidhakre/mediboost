@@ -14,7 +14,10 @@ export function BrandLogo({
   const isLight = variant === "light";
 
   const content = (
-    <span className="inline-flex items-center gap-2.5 select-none">
+    <span
+      data-no-translate="true"
+      className="inline-flex items-center gap-2.5 select-none"
+    >
       {/* Custom SVG Leaf-Lightning Crest Emblem */}
       <span
         className={`relative flex shrink-0 items-center justify-center rounded-xl border transition-transform duration-300 group-hover:scale-[1.03] ${

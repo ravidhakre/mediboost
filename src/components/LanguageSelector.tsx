@@ -27,7 +27,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
   }, []);
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} data-no-translate="true" className="relative">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}

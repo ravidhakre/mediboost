@@ -39,7 +39,7 @@ export function MobileStickyBuyBar({
       <div className="mx-auto flex max-w-xl items-center justify-between gap-2.5">
         <div className="min-w-0 tabular-nums">
           <div className="flex items-center gap-1.5">
-            <span className="font-serif text-xl font-extrabold text-[#073F30]">
+            <span className="font-sans text-xl font-extrabold tracking-tight text-[#073F30]">
               {formatINRPaisa(unitSellingPaisa)}
             </span>
             <span className="text-xs font-semibold text-[#535C57] line-through">

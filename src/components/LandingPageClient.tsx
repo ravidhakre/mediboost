@@ -177,7 +177,10 @@ export function LandingPageClient({
       {/* ================================================================= */}
       {/* PAN-INDIA QUICK LANGUAGE SWITCHER BAR                             */}
       {/* ================================================================= */}
-      <div className="border-b border-[#E6DAC6] bg-[#FFFFFF]/80">
+      <div
+        data-no-translate="true"
+        className="border-b border-[#E6DAC6] bg-[#FFFFFF]/80"
+      >
         <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
           <span className="shrink-0 pr-1 text-[11px] font-bold text-[#535C57]">
             भाषा / Language:
@@ -259,7 +262,7 @@ export function LandingPageClient({
                     <span className="block text-[11px] font-semibold tracking-wider text-[#535C57] uppercase">
                       {t.hero.offerPrice}
                     </span>
-                    <span className="font-serif text-3xl font-bold text-[#073F30] sm:text-4xl">
+                    <span className="font-sans text-3xl font-extrabold tracking-tight text-[#073F30] sm:text-4xl">
                       {sellingFormatted}
                     </span>
                   </div>
@@ -546,7 +549,7 @@ export function LandingPageClient({
                     <span className="text-xs text-[#FFF8ED]/70 line-through">
                       MRP {mrpFormatted}
                     </span>
-                    <span className="ml-2.5 font-serif text-2xl font-bold text-[#FFFFFF]">
+                    <span className="ml-2.5 font-sans text-2xl font-extrabold tracking-tight text-[#FFFFFF]">
                       {sellingFormatted}
                     </span>
                   </div>
@@ -653,7 +656,7 @@ export function LandingPageClient({
                           Pack Duration: {comboProduct.packDuration}
                         </span>
                       </div>
-                      <span className="font-serif text-3xl font-bold text-[#073F30] sm:text-4xl">
+                      <span className="font-sans text-3xl font-extrabold tracking-tight text-[#073F30] sm:text-4xl">
                         {sellingFormatted}
                       </span>
                     </div>

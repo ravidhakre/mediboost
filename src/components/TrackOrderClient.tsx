@@ -209,7 +209,10 @@ export function TrackOrderClient() {
                 <p className="text-[11px] font-bold tracking-widest text-[#F47718] uppercase">
                   Order ID
                 </p>
-                <p className="font-mono text-xl font-extrabold text-[#FFFFFF]">
+                <p
+                  data-no-translate="true"
+                  className="font-mono text-xl font-extrabold text-[#FFFFFF]"
+                >
                   {data.order.orderNumber}
                 </p>
               </div>
